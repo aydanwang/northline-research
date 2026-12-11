@@ -2,6 +2,7 @@
 
 import contextlib
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
@@ -10,7 +11,8 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from northline import filings
+from northline import filings, market
+from tests.test_market import CLOCK as MARKET_TIME, collect as market_fixture
 
 
 ORIGINAL = "0000000079-25-000011"
@@ -57,7 +59,8 @@ class FilingArchiveTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.archive = Path(folder.name)
+        self.archive = Path(folder.name) / "filings"
+        self.market_archive = Path(folder.name) / "market"
         self.responses = payloads()
         self.requests = []
 
@@ -79,10 +82,127 @@ class FilingArchiveTests(unittest.TestCase):
             opener = stack.enter_context(patch.object(filings, "build_opener"))
             opener.return_value.open.side_effect = serve
             self.requests.clear()
-            result = filings.refresh(self.archive, "https://contact.example", universe)
+            result = filings.refresh(self.archive, "https://contact.example", universe,
+                                     market_archive=self.market_archive)
             self.assertLessEqual(len(self.requests), filings.REQUEST_LIMIT)
             self.assertEqual(sleep.call_count, len(self.requests))
         return result
+
+    def publish_market(self, snapshot=None):
+        if snapshot is None:
+            snapshot = market_fixture()
+        with patch.object(market, "collect", return_value=snapshot), patch.object(market, "now", return_value=MARKET_TIME):
+            return market.refresh(self.market_archive)
+
+    def matched_responses(self):
+        # The first listed SEC ticker is a different issuer. Only DEMO has a verified US price.
+        self.responses[filings.MAPPING]["data"] = [[1, "Other listed", "AAA", "NYSE"],
+                                                  [79, "EXAMPLE NMS.", "DEMO", "Nasdaq"]]
+        submissions = self.responses[f"{filings.DATA}/submissions/CIK{CIK}.json"]
+        submissions.update(name="Example NMS", tickers=["DEMO-B", "DEMO"], exchanges=["NYSE", "Nasdaq"])
+        return submissions
+
+    def test_verified_market_matches_the_priced_issue_and_retains_its_source(self):
+        path = self.publish_market()
+        submissions = self.matched_responses()
+        recent = submissions["filings"]["recent"]
+        recent["acceptanceDateTime"] = [(MARKET_TIME + timedelta(seconds=1)).isoformat(), MARKET_TIME.isoformat()]
+        result = self.capture(MARKET_TIME, "verified-market")
+        self.assertEqual(len(self.requests), 4)
+        self.assertEqual(self.requests[:2], [filings.MAPPING, f"{filings.DATA}/submissions/CIK{CIK}.json"])
+        self.assertEqual(result["market_issue"], {
+            "snapshot_id": sha256(path.read_bytes()).hexdigest(), "snapshot_at": MARKET_TIME.isoformat(),
+            "ticker": "DEMO", "mic": "XNAS", "name": "Example NMS", "composite_figi": "FIGI-NMS",
+            "currency": "USD", "session_date": "2026-12-10", "close": "53", "price_available_at": MARKET_TIME.isoformat(),
+        })
+        self.assertEqual(len(result["facts"]), 2)
+        for fact in result["facts"]:
+            self.assertEqual((fact["ticker"], fact["exchange"], fact["cik"], fact["issuer"]),
+                             ("DEMO", "Nasdaq", CIK, "EXAMPLE NMS."))
+            self.assertEqual((fact["accession"], fact["accepted_at"]), (ORIGINAL, MARKET_TIME.isoformat()))
+        self.assertEqual(filings.load_filings(MARKET_TIME, self.archive), result)
+        self.assertFalse(filings.load_filings(MARKET_TIME - timedelta(microseconds=1), self.archive)["facts"])
+
+    def test_unusable_market_or_old_close_stops_before_any_sec_request(self):
+        path = self.publish_market()
+        for at, reason in ((MARKET_TIME - timedelta(seconds=1), "No market snapshot"),
+                           (MARKET_TIME + timedelta(hours=9), "official close for 2026-12-11"),
+                           (MARKET_TIME + timedelta(days=2), "older than 36 hours")):
+            with self.subTest(at=at):
+                result = self.capture(at, "verified-market")
+                self.assertEqual((result["status"], self.requests), ("unavailable", []))
+                self.assertIn(reason, " ".join(result["gaps"]))
+        path.unlink()
+        unverified = market_fixture()
+        unverified["daily_history"].clear()
+        for venue in unverified["markets"]:
+            for row in venue["listings"]:
+                row["equity_verified"] = False
+        path = self.publish_market(unverified)
+        result = self.capture(MARKET_TIME, "verified-market")
+        self.assertIn("No verified US common issue", " ".join(result["gaps"]))
+        self.assertEqual(self.requests, [])
+        path.chmod(0o600)
+        path.write_bytes(b"corrupt market file")
+        result = self.capture(MARKET_TIME + timedelta(seconds=1), "verified-market")
+        self.assertIn("checksum mismatch", " ".join(result["gaps"]))
+        self.assertEqual(self.requests, [])
+
+    def test_verified_market_rejects_missing_ambiguous_or_renamed_sec_listing(self):
+        self.publish_market()
+        for i, rows in enumerate((
+                [[79, "Example NMS", "DEMO-B", "Nasdaq"]],
+                [[79, "Example NMS", "DEMO", "NYSE"]],
+                [[79, "Other issuer", "DEMO", "Nasdaq"]],
+                [[79, "Example NMS", "DEMO", "Nasdaq"], [80, "Other issuer", "DEMO", "Nasdaq"]],
+                [[79, "Example NMS", "DEMO", "Nasdaq"]] * 2,
+                [[0, "Example NMS", "DEMO", "Nasdaq"]])):
+            with self.subTest(rows=rows):
+                self.responses[filings.MAPPING]["data"] = rows
+                result = self.capture(MARKET_TIME + timedelta(seconds=i), "verified-market")
+                self.assertEqual((self.requests, result["facts"]), ([filings.MAPPING], []))
+
+    def test_verified_market_rechecks_submission_identity_and_acceptance(self):
+        self.publish_market()
+        for i, changes in enumerate((
+                {"name": "Former Holder"}, {"cik": 78}, {"tickers": ["DEMO-B", "DEMO.A"]},
+                {"exchanges": ["Nasdaq", "NYSE"]}, {"tickers": ["DEMO", "DEMO"], "exchanges": ["Nasdaq"] * 2},
+                {"exchanges": ["NYSE"]}, {"accepted": "2025-03-10T12:00:00"}, {"accepted": "2027-01-01T00:00:00Z"})):
+            with self.subTest(changes=changes):
+                submissions = self.matched_responses()
+                if "accepted" in changes:
+                    submissions["filings"]["recent"]["acceptanceDateTime"] = [changes["accepted"]] * 2
+                else:
+                    submissions.update(changes)
+                result = self.capture(MARKET_TIME + timedelta(seconds=i), "verified-market")
+                self.assertEqual(result["facts"], [])
+                self.assertEqual(self.requests, [filings.MAPPING, f"{filings.DATA}/submissions/CIK{CIK}.json"])
+
+    def test_verified_market_denial_preserves_selection_and_replays_the_gap(self):
+        self.publish_market()
+        self.matched_responses()
+        self.capture(MARKET_TIME, "verified-market")
+        self.responses[filings.MAPPING] = HTTPError(filings.MAPPING, 403, "Forbidden", {}, BytesIO())
+        later = MARKET_TIME + timedelta(minutes=1)
+        denied = self.capture(later, "verified-market")
+        self.assertEqual((self.requests, denied["facts"]), ([filings.MAPPING], []))
+        self.assertEqual(denied["market_issue"]["ticker"], "DEMO")
+        self.assertIn("HTTP 403", " ".join(denied["gaps"]))
+        self.assertEqual(filings.load_filings(later, self.archive), denied)
+
+    def test_replay_rejects_a_mismatched_or_future_market_selection(self):
+        self.publish_market()
+        self.matched_responses()
+        self.capture(MARKET_TIME, "verified-market")
+        path = next(self.archive.glob("*/normalized/filings.json"))
+        original = path.read_text()
+        for changes in ({"ticker": "DEMO-B"}, {"mic": "XNYS"}, {"name": "Former holder"}, {"close": "0"},
+                        {"snapshot_at": (MARKET_TIME + timedelta(seconds=1)).isoformat()}):
+            with self.subTest(changes=changes):
+                snapshot = json.loads(original)
+                snapshot["market_issue"].update(changes)
+                path.write_text(json.dumps(snapshot))
+                self.assertEqual(filings.load_filings(MARKET_TIME, self.archive)["status"], "unavailable")
 
     def test_annual_facts_and_independent_identity_with_raw_provenance(self):
         result = self.capture(FIRST)

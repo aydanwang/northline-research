@@ -35,3 +35,17 @@ On December 11, 2026, the manual pilot wrote a fresh capture at 02:10:20.411 Eas
 | Canada | 3,531 | 857 |
 
 The corresponding brief at `var/briefs/pilot-20261211T071021Z.txt` used a 02:10:21 Eastern cutoff. It reports partial price coverage, the two dated entry conditions and strategy calibration. The desktop lead owns the separate 08:20 collection job.
+
+## Evidence analysis verification
+
+The December 11 pilot completed at 02:28:55.822334 Eastern and saved `var/receipts/evidence-pilot-20261211T072855Z.json` in the registered checkout. The capture had 1 US and 857 Canadian prior-session prices across 10,263 listing records. Its SHA-256 is `7391a976cec0194bcbc54dd429b3a42eb92f63f5afa04a4abbe26ccee3454409`. The optional SEC archive supplied zero filing facts. The pilot recorded `no_evidence` and the brief retained **PARTIAL** coverage and **CALIBRATION**. The brief names all five verified teaching IDs, including E011 for additions.
+
+To reproduce the filed brief with the same UTC cutoff and market scope, run from the registered checkout.
+
+```sh
+NORTHLINE_OPEN_MARKETS=US,Canada .venv/bin/python -m northline.scan \
+  --as-of 2026-12-11T07:28:55.822334+00:00 --output var/evidence-replay.txt
+shasum -a 256 var/evidence-replay.txt
+```
+
+The brief SHA-256 is `8cf2dd6116fb40cbb3bc895508bdf382a6036ea67d020da29a419f232e64049d`. A separate on-device model check used only the two generic accounting descriptions. With the production descriptions, both P030 and P048 retained a reference to the earnings observation. The collector withholds P020 until it has institutional holdings evidence. A synthetic matched-issuer test exercised the pilot and offline scanner from end to end. These checks contribute zero live candidate evaluations or paper sessions. [Model verification](../docs/evidence-model.md)

@@ -50,6 +50,16 @@ The owner approved one descriptive paper measure on December 11, 2026. **Paper o
 
 Tests cover the July 1 Canadian holiday and the July 3 US holiday independently. US-dollar settlement holidays can affect Canadian settlement even when the Canadian exchange trades. [NYSE market calendar](https://www.nyse.com/markets/hours-calendars) · [TSX market calendar](https://www.tsx.com/en/trading/calendars-and-trading-hours/calendar)
 
+## Evidence-only company analysis
+
+The brief labels five verified teachings by their neutral reading-index IDs. P009 covers accumulation timing, P020 institutional holdings and entry research, P030 company screening, P048 earnings and price resistance, and E011 adding to an existing position. The dated rulebook retains the separate P037 trend reference. [Source evidence and calibration questions](docs/rules-replay.md)
+
+The 08:20 pilot can also use a recent local SEC filing capture. The optional verified-market filing command selects from the independently priced US common-equity universe. The pilot requires a matching listing, issue identity, prior-session close and dated filing. Canadian issuer filings are outside the current sample. [Filing capture command and limits](docs/filings.md)
+
+For a matched issuer the pilot gives a local semantic model up to two generic filing descriptions and the P030 and P048 teaching summaries. Its only output is a selection of supplied observation IDs for further reading. The report obtains the issuer, figures, units, periods, citations and calibration status directly from the archived inputs. P009 timing, P020 fund holdings and E011 additions require other kinds of evidence. [Local model and bounds](docs/evidence-model.md)
+
+The pilot receipt's `evidence_analysis` field records whether a selection was archived or reused, the model abstained, evidence was missing, the archive was full, the time budget expired or the deterministic fallback was used. Market verification has its own status. Valid selections are saved under `var/analysis/` on this Mac, with a limit of 512 records. Retain this directory alongside the market and filing archives for replay. The report first exposes the frozen selections at 08:45 Eastern. A changed input, model failure or missing record leaves the dated facts and eligibility decision available in the deterministic brief. The report skips AI entirely when it lacks a matched issuer.
+
 ## Verify a change
 
 ```sh

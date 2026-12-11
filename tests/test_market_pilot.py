@@ -29,14 +29,14 @@ class PilotTests(unittest.TestCase):
         self.archive = Path(temp.name) / "market"
 
     def attempt(self, start=MORNING, *, stamp=None, written=None, finished=None,
-                download=sample_download, archive_clock=None):
+                download=sample_download, archive_clock=None, completed=None):
         stamp = stamp or start
         written = written or stamp
         finished = finished or written
         with (patch.object(providers, "download", side_effect=download) as fetch,
               patch.object(providers, "now", return_value=stamp),
               patch("northline.market.now", side_effect=archive_clock or (lambda: written)),
-              patch("northline.market.pilot.now", side_effect=[start, written, finished]),
+              patch("northline.market.pilot.now", side_effect=[start, written, finished, completed or finished]),
               redirect_stdout(io.StringIO()) as stdout):
             code = main(["pilot", "--archive", str(self.archive)])
         return code, json.loads(stdout.getvalue()), fetch.call_count
@@ -54,6 +54,12 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(receipt["snapshot_id"], load_market(stamp, self.archive)["snapshot_id"])
         self.assertEqual(1, receipt["countries"]["US"]["usable_price_count"])
         self.assertEqual(2, receipt["countries"]["CA"]["usable_price_count"])
+
+    def test_timely_market_verification_with_late_analysis_completion(self):
+        code, receipt, _ = self.attempt(completed=CUTOFF)
+        self.assertEqual((2, "late"), (code, receipt["status"]))
+        self.assertLess(datetime.fromisoformat(receipt["verified_at"]), CUTOFF)
+        self.assertEqual(receipt["completed_at"], CUTOFF.isoformat())
 
     def test_one_country_outage_supersedes_recent_good_capture(self):
         for country in ("CA", "US"):

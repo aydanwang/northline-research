@@ -131,6 +131,31 @@ def compare(previous, current):
         }
 
 
+def publish_immutable(path: Path, payload: bytes, stamp: datetime, publish_before: datetime | None) -> None:
+    """Publish complete bytes and hide provisional links from concurrent cutoff readers."""
+    archive = path.parent
+    prefix = ".capture-" if publish_before is None else f".capture-{path.name}.pending-"
+    with tempfile.NamedTemporaryFile(dir=archive, prefix=prefix, delete=False) as temp:
+        tmp = Path(temp.name)
+        try:
+            temp.write(payload)
+            temp.flush()
+            os.fsync(temp.fileno())
+            os.chmod(tmp, 0o400)
+            with publication_lock(archive, fcntl.LOCK_EX):
+                if publish_before is not None and max(stamp, now()) >= publish_before:
+                    raise RuntimeError("archive publication deadline reached; staged capture discarded")
+                os.link(tmp, path)  # atomic, and cannot replace an existing capture
+                if publish_before is not None and now() >= publish_before:
+                    path.unlink()
+                    raise RuntimeError("archive publication crossed the deadline; late capture discarded")
+                tmp.unlink()
+        finally:
+            # Preserve the staging marker if publication stopped with the provisional link intact.
+            if tmp.exists() and not (publish_before is not None and path.exists() and tmp.samefile(path)):
+                tmp.unlink()
+
+
 def refresh(archive: Path, *, reuse_recent: bool = True, publish_before: datetime | None = None) -> Path:
     """Write an immutable capture, optionally reusing a usable one for up to 15 minutes."""
     archive = Path(archive)
@@ -173,24 +198,5 @@ def refresh(archive: Path, *, reuse_recent: bool = True, publish_before: datetim
             raise RuntimeError("market archive size cap reached")
         utc_stamp = stamp.astimezone(timezone.utc).strftime(DATE_FORMAT)
         path = archive / f"{utc_stamp}-{hashlib.sha256(payload).hexdigest()}.json.gz"
-        prefix = ".capture-" if publish_before is None else f".capture-{path.name}.pending-"
-        with tempfile.NamedTemporaryFile(dir=archive, prefix=prefix, delete=False) as temp:
-            tmp = Path(temp.name)
-            try:
-                temp.write(payload)
-                temp.flush()
-                os.fsync(temp.fileno())
-                os.chmod(tmp, 0o400)
-                with publication_lock(archive, fcntl.LOCK_EX):
-                    if publish_before is not None and max(stamp, now()) >= publish_before:
-                        raise RuntimeError("archive publication deadline reached; staged capture discarded")
-                    os.link(tmp, path)  # atomic, and cannot replace an existing capture
-                    if publish_before is not None and now() >= publish_before:
-                        path.unlink()
-                        raise RuntimeError("archive publication crossed the deadline; late capture discarded")
-                    tmp.unlink()
-            finally:
-                # Preserve the staging marker if publication stopped with the provisional link intact.
-                if tmp.exists() and not (publish_before is not None and path.exists() and tmp.samefile(path)):
-                    tmp.unlink()
+        publish_immutable(path, payload, stamp, publish_before)
         return path

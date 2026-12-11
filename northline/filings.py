@@ -13,16 +13,23 @@ import time
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from .market import load_market
+from .market.providers import issuer_name, positive
+from .market.validation import session_day
+from .sessions import session_context
+
 
 MAPPING = "https://www.sec.gov/files/company_tickers_exchange.json"
 DATA = "https://data.sec.gov"
 CONCEPTS = ("NetIncomeLoss", "NetCashProvidedByUsedInOperatingActivities")
-EXCHANGES = ("Nasdaq", "NYSE", "NYSE American")
+SEC_EXCHANGE = {"XNAS": "Nasdaq", "XNYS": "NYSE", "XASE": "NYSE American"}
+EXCHANGES = tuple(SEC_EXCHANGE.values())
 FORMS = ("10-K", "10-K/A")
 REQUEST_LIMIT = 4
 BYTE_LIMIT = 4 * 1024 * 1024
 SNAPSHOT_LIMIT = 16
 DEFAULT_ARCHIVE = Path("var/filings")
+DEFAULT_MARKET_ARCHIVE = Path("var/market")
 STAMP_FORMAT = "%Y%m%dT%H%M%S.%fZ"
 SCOPE = ("Coverage is limited to one mapped US listing and annual USD facts. Other issuers, Canadian "
          "listings, quarterly and non-USD figures are outside this sample.")
@@ -92,19 +99,55 @@ class _Capture:
         return data
 
 
-def _issuer(mapping):
+def _market_issue(archive, cutoff):
+    snapshot = load_market(cutoff, archive)
+    if snapshot["status"] == "data_failure":
+        raise ValueError("Market selection unavailable. " + " ".join(snapshot["gaps"]))
+    session = session_context(cutoff)["US"]["previous_close"][:10]
+    candidates = []
+    for venue in snapshot["markets"]:
+        mic = venue["exchange"]
+        if mic not in SEC_EXCHANGE:
+            continue
+        prices = {p["symbol"]: p for p in venue["prices"] if p["session_date"] == session}
+        for listing in venue["listings"]:
+            ticker = listing["symbol"]
+            # The archive validator ties this flag to active USD domestic common-stock
+            # metadata, FIGI and the same issue's official unadjusted daily close.
+            if listing["equity_verified"] and ticker in prices:
+                candidates.append((ticker, mic, listing, prices[ticker]))
+    if not candidates:
+        raise ValueError(f"No verified US common issue has an official close for {session}.")
+    ticker, mic, listing, price = min(candidates, key=lambda item: item[:2])
+    return {"snapshot_id": snapshot["snapshot_id"], "snapshot_at": snapshot["snapshot_at"],
+            "ticker": ticker, "mic": mic, "name": listing["name"], "composite_figi": listing["composite_figi"],
+            "currency": price["currency"], "session_date": session, "close": price["close"],
+            "price_available_at": price["available_at"]}
+
+
+def _issuer(mapping, market_issue=None):
     fields = mapping["fields"]
-    for field in ("cik", "name", "ticker", "exchange"):
-        if fields.count(field) != 1:
-            raise ValueError("SEC issuer mapping has unexpected columns.")
+    if not isinstance(fields, list) or any(fields.count(f) != 1 for f in ("cik", "name", "ticker", "exchange")):
+        raise ValueError("SEC issuer mapping has unexpected columns.")
+    target = None if market_issue is None else (market_issue["ticker"], SEC_EXCHANGE[market_issue["mic"]])
     candidates = []
     for row in mapping["data"]:
+        if not isinstance(row, list) or len(row) != len(fields):
+            raise ValueError("Incomplete SEC listing row.")
         item = dict(zip(fields, row))
+        if target is not None and (item["ticker"], item["exchange"]) != target:
+            continue
         if item.get("exchange") in EXCHANGES:
             cik = str(item["cik"])
-            if not (re.fullmatch(r"[0-9]{1,10}", cik) and item["ticker"] and item["name"]):
+            if not (re.fullmatch(r"[0-9]{1,10}", cik) and int(cik) > 0
+                    and item["ticker"] and issuer_name(item["name"])):
                 raise ValueError("Incomplete SEC listing identity.")
             candidates.append((item["ticker"], int(cik), item["exchange"], item["name"]))
+    if market_issue is not None:
+        if len(candidates) != 1:
+            raise ValueError("Expected exactly one SEC listing for the selected market ticker and exchange.")
+        if issuer_name(candidates[0][3]) != issuer_name(market_issue["name"]):
+            raise ValueError("Market issuer name disagrees with the SEC listing.")
     if not candidates:
         raise ValueError("No supported listing in the SEC issuer mapping.")
     ticker, cik, exchange, name = min(candidates)
@@ -134,8 +177,12 @@ def _frame_issuer(capture):
 def _latest_annual(submissions, issuer, received_at):
     if str(submissions["cik"]).zfill(10) != issuer["cik"]:
         raise ValueError("Issuer CIK disagrees with SEC submissions.")
+    name = issuer_name(submissions["name"])
+    if not name or name != issuer_name(issuer["issuer"]):
+        raise ValueError("Issuer name disagrees with SEC submissions.")
     symbols, exchanges = submissions["tickers"], submissions["exchanges"]
-    if len(symbols) != len(exchanges) or (issuer["ticker"], issuer["exchange"]) not in zip(symbols, exchanges):
+    if (not isinstance(symbols, list) or not isinstance(exchanges, list) or len(symbols) != len(exchanges)
+            or list(zip(symbols, exchanges)).count((issuer["ticker"], issuer["exchange"])) != 1):
         raise ValueError("Ticker or exchange disagrees with SEC submissions.")
     recent = submissions["filings"]["recent"]
     columns = [recent[key] for key in ("form", "reportDate", "acceptanceDateTime", "accessionNumber")]
@@ -185,13 +232,16 @@ def _annual_value(data, issuer, filing, concept):
             "value": value, "unit": "USD", "period_start": start}
 
 
-def _collect(capture, universe):
+def _collect(capture, universe, market_archive):
     facts, gaps = [], [SCOPE]
+    market_issue = None
     try:
         if universe == "annual-frame":
             issuer, submissions = _frame_issuer(capture)
         else:
-            issuer = _issuer(capture.get("issuer-map", MAPPING))
+            if universe == "verified-market":
+                market_issue = _market_issue(market_archive, _now())
+            issuer = _issuer(capture.get("issuer-map", MAPPING), market_issue)
             submissions = capture.get("submissions", f"{DATA}/submissions/CIK{issuer['cik']}.json")
         cik_path = f"CIK{issuer['cik']}"
         filing = _latest_annual(submissions, issuer, _instant(capture.sources[-1]["received_at"]))
@@ -208,16 +258,20 @@ def _collect(capture, universe):
                 facts.append(_annual_value(data, issuer, filing, concept))
             except ValueError as exc:
                 gaps.append(str(exc))
-    except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
+    except (ImportError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
         gaps.append(f"SEC capture incomplete: {exc}")
-    return _result(facts, gaps)
+    result = _result(facts, gaps)
+    if market_issue is not None:
+        result["market_issue"] = market_issue
+    return result
 
 
-def refresh(archive: Path, contact: str, universe: str = "listing-map") -> dict:
+def refresh(archive: Path, contact: str, universe: str = "listing-map", *,
+            market_archive: Path = DEFAULT_MARKET_ARCHIVE) -> dict:
     """Capture one slice now. The caller cannot set an earlier observation time."""
-    if not contact or not contact.isascii() or not contact.isprintable():
+    if not contact or not contact.strip() or not contact.isascii() or not contact.isprintable():
         raise ValueError("Supply a public operator contact for the SEC User-Agent.")
-    if universe not in ("listing-map", "annual-frame"):
+    if universe not in ("listing-map", "annual-frame", "verified-market"):
         raise ValueError("Unknown SEC selection universe.")
     archive = Path(archive)
     archive.mkdir(parents=True, exist_ok=True)
@@ -228,7 +282,7 @@ def refresh(archive: Path, contact: str, universe: str = "listing-map") -> dict:
         with tempfile.TemporaryDirectory(dir=archive, prefix=".stage-") as stage:
             path = Path(stage)
             capture = _Capture(path, contact)
-            result = _collect(capture, universe)
+            result = _collect(capture, universe, market_archive)
             observed = _now()
             stamp = observed.isoformat()
             for fact in result["facts"]:
@@ -240,6 +294,20 @@ def refresh(archive: Path, contact: str, universe: str = "listing-map") -> dict:
             (normal / "filings.json").write_text(json.dumps(snapshot, indent=2, allow_nan=False))
             path.rename(archive / observed.strftime(STAMP_FORMAT))
     return result
+
+
+def _check_market_issue(issue, facts, observed):
+    price_time = _instant(issue["price_available_at"])
+    positive(issue["close"])
+    session_day(issue["session_date"], price_time)
+    if (not re.fullmatch("[0-9a-f]{64}", issue["snapshot_id"])
+            or not price_time <= _instant(issue["snapshot_at"]) <= observed
+            or not all(isinstance(issue[k], str) and issue[k].strip() for k in ("ticker", "name", "composite_figi"))
+            or issue["mic"] not in SEC_EXCHANGE or issue["currency"] != "USD"):
+        raise ValueError("Invalid archived market selection.")
+    identity = (issue["ticker"], SEC_EXCHANGE[issue["mic"]], issuer_name(issue["name"]))
+    if any((f["ticker"], f["exchange"], issuer_name(f["issuer"])) != identity for f in facts):
+        raise ValueError("Archived SEC filing disagrees with the selected market issue.")
 
 
 def load_filings(as_of: datetime, archive: Path) -> dict:
@@ -269,7 +337,12 @@ def load_filings(as_of: datetime, archive: Path) -> dict:
                 raise ValueError("Invalid archived numeric value.")
             if _instant(fact["accepted_at"]) > observed or _instant(fact["observed_at"]) != observed:
                 raise ValueError("Invalid fact availability time.")
-        return _result(facts, gaps)
+        result = _result(facts, gaps)
+        if snapshot.get("universe") == "verified-market" and (facts or "market_issue" in snapshot):
+            issue = snapshot["market_issue"]
+            _check_market_issue(issue, facts, observed)
+            result["market_issue"] = issue
+        return result
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as exc:
         return _result([], [f"SEC capture could not be read: {exc}"])
 
@@ -279,7 +352,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("refresh", help="make one bounded SEC capture")
     fetch.add_argument("--contact", required=True, help="public operator contact for SEC requests")
-    fetch.add_argument("--universe", choices=("listing-map", "annual-frame"), default="listing-map")
+    fetch.add_argument("--universe", choices=("listing-map", "annual-frame", "verified-market"), default="listing-map")
+    fetch.add_argument("--market-archive", type=Path, default=DEFAULT_MARKET_ARCHIVE,
+                       help="validated local market archive used by the verified-market universe")
     read = commands.add_parser("show", help="read an archived slice without network access")
     read.add_argument("--as-of", type=_instant, default=None, help="ISO timestamp with time zone")
     for command in (read, fetch):
@@ -287,7 +362,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "refresh":
-            result = refresh(args.archive, args.contact, args.universe)
+            result = refresh(args.archive, args.contact, args.universe, market_archive=args.market_archive)
         else:
             result = load_filings(args.as_of or _now(), args.archive)
     except (OSError, ValueError) as exc:

@@ -7,11 +7,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .analysis import analysis_lines
 from .filings import load_filings
 from .market import load_market
 from .observations import paper_lines
 from .rules import rule_state
-from .sessions import session_context
+from .sessions import market_scope, session_context
 
 
 def market_lines(market: dict, sessions: dict, countries: frozenset[str]) -> list[str]:
@@ -94,7 +95,7 @@ def filing_lines(filings: dict) -> list[str]:
 
 def render_brief(
     as_of: datetime, market: dict, strategy: dict, filings: dict | None = None,
-    countries: frozenset[str] = frozenset(("US", "CA")),
+    countries: frozenset[str] = frozenset(("US", "CA")), analysis_archive: Path | None = None,
 ) -> str:
     coverage = {"complete": "COMPLETE", "partial": "PARTIAL", "data_failure": "DATA FAILURE"}[
         market["status"]
@@ -145,11 +146,22 @@ def render_brief(
         lines.extend(["", "Coverage gaps", *[f"- {item}" for item in gaps]])
     if filings is not None and "US" in open_countries:
         lines.extend(filing_lines(filings))
+    lines.extend(analysis_lines(as_of, market, strategy, filings, sessions, open_countries, analysis_archive))
     if strategy.get("entry_conditions"):
         lines.extend(["", "Initial-entry conditions under calibration"])
         lines.extend(f"- {condition}" for condition in strategy["entry_conditions"])
+    if strategy.get("add_conditions"):
+        lines.extend(["", "Addition conditions under calibration"])
+        lines.extend(f"- {condition}" for condition in strategy["add_conditions"])
     lines.extend(["", "Calibration", *[f"- {item}" for item in strategy["reasons"]]])
-    if strategy["sources"]:
+    if strategy.get("teaching_urls"):
+        urls = strategy["teaching_urls"]
+        lines.extend(["", "Verified teaching references"])
+        lines.extend(f"- {key}: {strategy['teaching_sources'][key]} {url}" for key, url in urls.items())
+        supplemental = [url for url in strategy["sources"] if url not in urls.values()]
+        if supplemental:
+            lines.extend(["Supplemental strategy references", *supplemental])
+    elif strategy["sources"]:
         lines.extend(["", "Strategy references", *strategy["sources"]])
     references = market_references(market, open_countries)
     if references:
@@ -169,19 +181,6 @@ def cutoff_timestamp(text: str) -> datetime:
         return datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError as exc:
         raise argparse.ArgumentTypeError(str(exc)) from exc
-
-
-def market_scope(value: str | None) -> frozenset[str]:
-    """Parse the delivery program's open-country list without widening it."""
-    countries = {"US": "US", "Canada": "CA"}
-    if value is None:
-        return frozenset(countries.values())
-    if not value.strip():
-        return frozenset()
-    names = {name.strip() for name in value.split(",")}
-    if not names <= countries.keys():
-        raise ValueError("NORTHLINE_OPEN_MARKETS accepts US, Canada, or both")
-    return frozenset(countries[name] for name in names)
 
 
 def write_brief(output: Path, content: str) -> None:
@@ -223,7 +222,8 @@ def main(argv: list[str] | None = None) -> int:
         filings = None
         if "US" in countries:
             filings = load_filings(args.as_of, args.filings_archive or args.archive.parent / "filings")
-        write_brief(args.output, render_brief(args.as_of, market, strategy, filings, countries))
+        brief = render_brief(args.as_of, market, strategy, filings, countries, args.archive.parent / "analysis")
+        write_brief(args.output, brief)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"northline.scan: {exc}\n")
     return 0
