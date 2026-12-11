@@ -14,6 +14,7 @@ import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .gaps import legacy_scoped_gaps, scoped_gap
 from .providers import collect, now
 from .validation import validate
 
@@ -30,7 +31,8 @@ ARCHIVE_ERRORS = (OSError, EOFError, ValueError, OverflowError, TypeError, KeyEr
 
 def failure(message, snapshot_at=None):
     return {"schema_version": 1, "status": "data_failure", "snapshot_at": snapshot_at,
-            "snapshot_id": None, "markets": [], "sources": [], "daily_history": [], "gaps": [message]}
+            "snapshot_id": None, "markets": [], "sources": [], "daily_history": [], "gaps": [message],
+            "scoped_gaps": [scoped_gap(message)]}
 
 
 def snapshot_files(archive):
@@ -62,6 +64,8 @@ def read_snapshot(path, stamp):
             or snapshot["status"] not in ("partial", "data_failure", "complete")):
         raise ValueError("invalid snapshot version, status or timestamp")
     validate(snapshot, stamp)
+    if "scoped_gaps" not in snapshot:
+        snapshot["scoped_gaps"] = legacy_scoped_gaps(snapshot)
     snapshot["snapshot_id"] = digest
     return snapshot
 
@@ -108,7 +112,7 @@ def compare(previous, current):
 
 
 def refresh(archive: Path) -> Path:
-    """Write a new immutable snapshot, coalescing attempts less than 15 minutes apart."""
+    """Write an immutable capture, reusing a usable one for up to 15 minutes."""
     archive = Path(archive)
     archive.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (archive / ".refresh.lock").open("a") as lock:
@@ -130,7 +134,7 @@ def refresh(archive: Path) -> Path:
                 age = now() - stamp
                 if age < timedelta(0):
                     raise RuntimeError("archive contains a future-dated capture; check the clock")
-                if age < timedelta(minutes=15):
+                if previous["status"] != "data_failure" and age < timedelta(minutes=15):
                     return path
         stored = list(archive.glob("*.json.gz"))
         size = sum(p.stat().st_size for p in stored)

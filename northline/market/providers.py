@@ -14,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
+from .gaps import ARCHIVE_EVIDENCE, CANADIAN_HISTORY, DIRECTORIES, PRICES, CoverageGaps
 
 ET = ZoneInfo("America/New_York")
 FD = "https://raw.githubusercontent.com/JerBouma/FinanceDatabase"
@@ -184,7 +185,7 @@ def get_canadian_prices(markets, fetch, end, gaps):
                 markets[price["exchange"]]["prices"].append(price)
             source.update(session_date=session.isoformat(), excluded=omissions)
         except SOURCE_ERRORS as exc:
-            gaps.append(f"{group} venue closes unavailable ({exc}).")
+            gaps.add(f"{group} venue closes unavailable ({exc}).", "CA", None if other else "XCNQ")
 
 
 def verify_basis(bars, action_rows, ticker):
@@ -304,7 +305,7 @@ SOURCE_ERRORS = (ValueError, KeyError, IndexError, TypeError, AttributeError, cs
 
 def collect():
     sources = []
-    gaps = []
+    gaps = CoverageGaps()
     markets = {}
     def fetch(source_id, url, limit, public_url=None):
         blob = download(url, limit)
@@ -322,7 +323,7 @@ def collect():
         revision = ref["sha"]
         ref_source["version"] = revision
     except SOURCE_ERRORS as exc:
-        gaps.append(f"Directory version unavailable ({exc}).")
+        gaps.add(f"Directory version unavailable ({exc}).")
     for mic, (country, name, codes, suffix) in VENUES.items():
         market = {"country": country, "exchange": mic, "name": name, "listings": [], "prices": [],
                   "directory_complete": bool(revision), "delisted_provider_symbols": []}
@@ -337,42 +338,40 @@ def collect():
                 market["delisted_provider_symbols"].extend(delisted)
             except SOURCE_ERRORS as exc:
                 market["directory_complete"] = False
-                gaps.append(f"{mic} directory {code} unavailable ({exc}).")
+                gaps.add(f"{mic} directory {code} unavailable ({exc}).", country, mic)
         counts = Counter(r["symbol"] for r in market["listings"])
         delisted = set(market["delisted_provider_symbols"])
         duplicates = {r["symbol"] for r in market["listings"]
                       if counts[r["symbol"]] > 1 or r["provider_symbol"] in delisted}
         if duplicates:
-            gaps.append(f"{mic} withheld {len(duplicates)} ambiguous directory symbols.")
+            gaps.add(f"{mic} withheld {len(duplicates)} ambiguous directory symbols.", country, mic)
             market["directory_complete"] = False
             market["listings"] = [r for r in market["listings"] if r["symbol"] not in duplicates]
         market["listings"].sort(key=lambda r: r["symbol"])
         market["delisted_provider_symbols"].sort()
 
     end = now().astimezone(ET).date() - timedelta(days=1)
-    gap_ca = "No Canadian split-verified daily history. CSE prices for other-listed issues describe only trading on the CSE."
-    gaps.append(gap_ca)
+    gaps.standing(CANADIAN_HISTORY)
     if any(m["country"] == "CA" and m["listings"] for m in markets.values()):
         try:
             get_canadian_prices(markets, fetch, end, gaps)
         except SOURCE_ERRORS as exc:
-            gaps.append(f"CSE venue close unavailable ({exc}).")
+            gaps.add(f"CSE venue close unavailable ({exc}).", "CA")
     histories = []
     if any(r["country"] == "US" and r["listings"] for r in markets.values()):
         try:
             series = get_series(markets, fetch, end)
             histories.append(series)
-            gaps.extend(series["basis"]["gaps"])
+            for message in series["basis"]["gaps"]:
+                gaps.add(message, series["country"], series["exchange"])
         except SOURCE_ERRORS as exc:
-            gaps.append(f"US public daily history unavailable ({exc}).")
+            gaps.add(f"US public daily history unavailable ({exc}).", "US")
     for market in markets.values():
         market["listing_count"] = len(market["listings"])
         market["priced_count"] = len(market["prices"])
-    gaps.extend([
-        "The community equity directories can omit active issues and include stale mappings. US venues outside Nasdaq, NYSE, NYSE American, NYSE Arca and Cboe BZX are uncovered.",
-        "US prices cover the provider's public sample only. CSE closes cover matched issues with confirmed trading and lack split adjustments.",
-        "Market archive contains no filing releases or live quotes.",
-    ])
+    gaps.standing(DIRECTORIES)
+    gaps.standing(PRICES)
+    gaps.add(ARCHIVE_EVIDENCE)
     return {"schema_version": 1, "snapshot_at": now().isoformat(), "markets": list(markets.values()),
             "status": "partial" if any(m["listing_count"] for m in markets.values()) else "data_failure",
-            "sources": sources, "gaps": gaps, "daily_history": histories}
+            "sources": sources, "gaps": gaps.messages, "scoped_gaps": gaps.scoped, "daily_history": histories}

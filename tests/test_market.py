@@ -154,11 +154,105 @@ class ArchiveTests(unittest.TestCase):
                 path.unlink()
 
     def test_all_network_sources_fail(self):
-        with patch.object(p, "download", side_effect=p.SourceError("HTTP 503")):
+        with patch.object(p, "download", side_effect=p.SourceError("HTTP 503")), patch.object(p, "now", return_value=CLOCK):
             snapshot = p.collect()
         self.assertEqual("data_failure", snapshot["status"])
         self.assertTrue(all(m["listing_count"] == 0 for m in snapshot["markets"]))
         self.assertTrue(any("HTTP 503" in gap for gap in snapshot["gaps"]))
+        common = {"country": None, "exchange": None, "message": "Directory version unavailable (HTTP 503)."}
+        self.assertIn(common, snapshot["scoped_gaps"])
+        del snapshot["scoped_gaps"]
+        self.store_unchecked(snapshot)
+        self.assertIn(common, load_market(CLOCK, self.archive)["scoped_gaps"])
+
+    def test_failed_capture_can_recover_inside_reuse_window(self):
+        earlier = CLOCK - timedelta(minutes=1)
+        with patch.object(p, "download", side_effect=p.SourceError("HTTP 503")), patch.object(p, "now", return_value=earlier):
+            failed = self.capture(p.collect())
+        with patch("northline.market.MAX_SNAPSHOTS", 1), self.assertRaisesRegex(RuntimeError, "capacity"):
+            self.capture(collect())
+        recovered = self.capture(collect())
+        self.assertNotEqual(failed, recovered)
+        self.assertEqual("data_failure", load_market(earlier, self.archive)["status"])
+        self.assertEqual("partial", load_market(CLOCK, self.archive)["status"])
+        self.assertEqual(recovered, self.capture(collect()))
+
+    def test_provider_gaps_have_country_and_listing_scope_for_new_and_legacy_captures(self):
+        def outages(url, limit):
+            if (url.endswith(("/NYQ.csv", "/TOR.csv")) or url.startswith(p.SEP + "stocks?")
+                    or url.startswith(p.CSE + "/")):
+                raise p.SourceError("HTTP 503")
+            return sample_download(url, limit)
+        with patch.object(p, "download", side_effect=outages), patch.object(p, "now", return_value=CLOCK):
+            captured = p.collect()
+        common = {
+            (None, "The community equity directories can omit active issues and include stale mappings."),
+            (None, "Market archive contains no filing releases or live quotes."),
+        }
+        us = {
+            ("XNYS", "XNYS directory NYQ unavailable (HTTP 503)."),
+            (None, "US public daily history unavailable (HTTP 503)."),
+            (None, "US venues outside Nasdaq, NYSE, NYSE American, NYSE Arca and Cboe BZX are uncovered."),
+            (None, "US prices cover the provider's public sample only."),
+        }
+        ca = {
+            ("XTSE", "XTSE directory TOR unavailable (HTTP 503)."),
+            ("XCNQ", "CSEListed venue closes unavailable (HTTP 503)."),
+            (None, "CSEOther venue closes unavailable (HTTP 503)."),
+            (None, "No Canadian split-verified daily history."),
+            (None, "CSE prices for other-listed issues describe only trading on the CSE."),
+            (None, "CSE closes cover matched issues with confirmed trading and lack split adjustments."),
+        }
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                snapshot = copy.deepcopy(captured)
+                if legacy:
+                    del snapshot["scoped_gaps"]
+                    snapshot["gaps"].append("Unclassified historical detail.")
+                file = self.store_unchecked(snapshot)
+                original = file.read_bytes()
+                result = load_market(CLOCK, self.archive)
+                self.assertEqual(snapshot["gaps"], result["gaps"])
+                self.assertEqual(hashlib.sha256(original).hexdigest(), result["snapshot_id"])
+                self.assertEqual(original, file.read_bytes())
+                for country, expected in (("US", common | us), ("CA", common | ca)):
+                    scoped = {(gap["exchange"], gap["message"]) for gap in result["scoped_gaps"]
+                              if gap["country"] in (None, country)}
+                    self.assertEqual(expected, scoped)
+                file.unlink()
+
+    def test_common_failure_and_history_basis_scope(self):
+        def issues(url, limit):
+            if url == p.CSE_INDEX:
+                raise p.SourceError("report index unavailable")
+            data = sample_download(url, limit)
+            return data.replace(b"2026-12-09,split,2", b"2026-12-09,split,3")
+        with patch.object(p, "download", side_effect=issues), patch.object(p, "now", return_value=CLOCK):
+            snapshot = p.collect()
+        for legacy in (False, True):
+            if legacy:
+                del snapshot["scoped_gaps"]
+            file = self.store_unchecked(snapshot)
+            rows = load_market(CLOCK, self.archive)["scoped_gaps"]
+            self.assertIn({"country": "US", "exchange": "XNAS",
+                           "message": "Unreconciled split basis on 2026-12-08."}, rows)
+            self.assertIn({"country": "CA", "exchange": None,
+                           "message": "CSE venue close unavailable (report index unavailable)."}, rows)
+            file.unlink()
+        missing = load_market(CLOCK, self.archive)
+        self.assertEqual([{"country": None, "exchange": None, "message": missing["gaps"][0]}],
+                         missing["scoped_gaps"])
+
+    def test_reject_mismatched_gap_scope(self):
+        for invalid in ({"country": "CA", "exchange": "XNYS", "message": "Directory missing."},
+                        {"country": None, "exchange": "XTSE", "message": "Directory missing."},
+                        {"country": "US", "message": ""}):
+            with self.subTest(invalid=invalid):
+                snapshot = collect()
+                snapshot["scoped_gaps"] = [invalid]
+                path = self.store_unchecked(snapshot)
+                self.assertEqual("data_failure", load_market(CLOCK, self.archive)["status"])
+                path.unlink()
 
     def test_split_identity_and_venue_observations(self):
         snapshot = collect()

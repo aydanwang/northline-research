@@ -4,7 +4,7 @@ Northline enumerates listings from versioned US and Canadian equity directories.
 
 ## Capture and replay
 
-Run from the project root with Python 3.9+ and system curl 8.4+.
+The tested runtime is Python 3.12 with system curl 8.4 or later. Run these commands from the project root.
 
 ```sh
 python3 -m northline.market refresh --archive var/market
@@ -66,9 +66,12 @@ US price rows use the as-traded official close. Historical bars use the provider
 | Bar | `session_date`, `close`, `close_unadjusted`, `provider_updated_date`, `available_at`. The daily period and the provider's date-only revision are separate from the exact first local retrieval time of this version. Prices and ratios are decimal strings. |
 | `basis` | `verified`, `method`, provider definition `source_url`, `actions_source_id`, normalized `actions`, effective `splits` with `session_date` and `ratio`, and reconciliation `gaps`. |
 | `sources`, `gaps` | Source IDs resolve locally to original URLs, byte hashes and UTC retrieval times. Directory files also have a commit version, CSE reports have session and omission counts, and US metadata includes the matched issue. Gaps are human-readable strings. |
+| `scoped_gaps` | Each fact has a `message`, a `country` of `US`, `CA`, or null for common coverage, and an optional listing MIC in `exchange`. A null exchange applies at country or archive level. |
+
+For a single-country brief, include facts whose country matches the open market and facts with a null country. Directory failures carry the listing MIC. A CSE-listed report failure belongs to XCNQ. The CSE other-listed report spans multiple Canadian listing venues and carries a null MIC. A series-specific split discrepancy carries the series' listing MIC. The reader derives these scopes for known messages in older v1 captures in memory. Their original `gaps` text and file hashes remain available for replay. Unclassified legacy text appears only in `gaps`.
 
 ## Bounds and storage
 
 One refresh uses at most 19 HTTPS GETs, with no retries, pagination, account setup or paid requests. The platform curl timeout is ten seconds per request. Directory bodies are limited to 9 MB each, CSE bodies to 2 MB and each US sample to 320 KB. Immutable compressed JSON goes under the ignored `var/market/` directory. Raw response bodies are discarded after parsing. Use the same private archive for recurring captures. Personal-use price records stay outside Git and shared reports.
 
-A file lock serializes writers. A repeated capture within 15 minutes reuses a valid existing file. An invalid or incompatible prior file stays in the archive and counts toward its quota. The next refresh collects fresh evidence. Atomic publication prevents partial files from entering replays. Collection stops at 512 snapshots or 512 MiB, whichever comes first. Rotate to a new private directory at that point and retain the old path for earlier replays. The reader checks checksums, declared source URLs, availability times, issue identity, price and revision dates and split evidence.
+A file lock serializes writers. A repeat within 15 minutes reuses a valid capture with usable directory coverage. After an all-source failure, the next explicit refresh immediately attempts a new bounded capture. Each completed attempt, including a failure, counts toward the archive quota. Invalid or incompatible captures also stay in the archive. Atomic publication prevents partial files from entering replays. Each file is capped at 16 MiB compressed and 48 MiB expanded. Collection stops at 512 snapshots or 512 MiB of compressed captures, whichever comes first. Rotate to a new private directory at that point and retain the old path for earlier replays. The reader checks checksums, declared source URLs, availability times, issue identity, price and revision dates and split evidence.

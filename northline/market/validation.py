@@ -33,6 +33,13 @@ def validate(snapshot, stamp):
     require(isinstance(markets, list) and isinstance(histories, list)
             and isinstance(snapshot["sources"], list) and isinstance(snapshot["gaps"], list)
             and all(isinstance(g, str) and g for g in snapshot["gaps"]), "shape")
+    if "scoped_gaps" in snapshot:
+        require(isinstance(snapshot["scoped_gaps"], list), "scoped gap list")
+        for gap in snapshot["scoped_gaps"]:
+            require(isinstance(gap, dict) and gap["country"] in (None, "US", "CA")
+                    and isinstance(gap["message"], str) and gap["message"].strip(), "gap scope or message")
+            mic = gap.get("exchange")
+            require(mic is None or (mic in VENUES and VENUES[mic][0] == gap["country"]), "gap listing venue")
     sources = {s["source_id"]: s for s in snapshot["sources"]}
     require(len(sources) == len(snapshot["sources"]), "duplicate source ID")
     times = {}
