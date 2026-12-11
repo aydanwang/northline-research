@@ -48,4 +48,4 @@ NORTHLINE_OPEN_MARKETS=US,Canada .venv/bin/python -m northline.scan \
 shasum -a 256 var/evidence-replay.txt
 ```
 
-The brief SHA-256 is `8cf2dd6116fb40cbb3bc895508bdf382a6036ea67d020da29a419f232e64049d`. A separate on-device model check used only the two generic accounting descriptions. It returned references for P020, P030 and P048. A synthetic matched-issuer test exercised the pilot and offline scanner from end to end. These checks contribute zero live candidate evaluations or paper sessions. [Model verification](../docs/evidence-model.md)
+The brief SHA-256 is `8cf2dd6116fb40cbb3bc895508bdf382a6036ea67d020da29a419f232e64049d`. A separate on-device model check used only the two generic accounting descriptions. With the production descriptions, both P030 and P048 retained a reference to the earnings observation. The collector withholds P020 until it has institutional holdings evidence. A synthetic matched-issuer test exercised the pilot and offline scanner from end to end. These checks contribute zero live candidate evaluations or paper sessions. [Model verification](../docs/evidence-model.md)

@@ -44,7 +44,7 @@ class FrozenAnalysisTests(unittest.TestCase):
     def test_frozen_selection_is_id_only_and_preserves_all_facts(self):
         self.assertEqual("archived", self.capture())
         teachings, facts = self.model.call_args.args
-        self.assertEqual(set(teachings), {"P020", "P030", "P048"})
+        self.assertEqual(set(teachings), {"P030", "P048"})
         self.assertEqual(facts, PACKET["descriptions"])
         self.assertNotIn("DEMO", str(self.model.call_args))
         self.assertIn("Deterministic filing summary", self.lines(CUTOFF - timedelta(microseconds=1)))
@@ -61,7 +61,7 @@ class FrozenAnalysisTests(unittest.TestCase):
         self.assertNotIn("P048 (F1)", self.lines())
 
     def test_untrusted_selections_cannot_add_a_ticker_fact_action_or_number(self):
-        for result in [None, {"P030": ["BUY"]}, {"P030": ["F1", "F1"]}, {"P020": ["F17"]},
+        for result in [None, {"P030": ["BUY"]}, {"P020": ["F1"]}, {"P030": ["F1", "F1"]}, {"P020": ["F17"]},
                        {"eligible": True}, {"ranking": ["DEMO"]}, {"P020": {"price": 10}},
                        {"E011": ["F2"]}, {"P030": []}, "buy NEW"]:
             with self.subTest(result=result):
@@ -103,9 +103,19 @@ class FrozenAnalysisTests(unittest.TestCase):
 
     def test_earnings_reference_cannot_point_to_cash_flow(self):
         self.model.return_value = {"P048": ["F2"]}
-        self.assertEqual("archived", self.capture())
+        self.assertEqual("abstained", self.capture())
         self.assertIn("no applicable reading pointer", self.lines())
         self.assertNotIn("P048 (F2)", self.lines())
+
+    def test_retry_reuses_immutable_selection_even_at_quota(self):
+        self.assertEqual("archived", self.capture())
+        with patch.object(analysis, "MAX_RECORDS", 1):
+            self.assertEqual("reused", self.capture())
+            self.model.assert_called_once()
+            self.assertIn("P048 (F1)", self.lines())
+            self.packets.return_value = [{**PACKET, "identity": "XNAS ANOTHER (Fixture, USD)"}]
+            self.assertEqual("archive_full", self.capture())
+            self.assertIn("Deterministic filing summary", self.lines())
 
     def test_revision_to_facts_or_source_content_changes_binding(self):
         self.assertEqual("archived", self.capture())

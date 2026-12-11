@@ -6,7 +6,7 @@
 
 | Input | Contract |
 | --- | --- |
-| Teachings | A dictionary containing any subset of `P020`, `P030` and `P048`. The caller supplies the verified English summary available at its cutoff. |
+| Teachings | A dictionary containing any subset of `P020`, `P030` and `P048`. The filing pipeline supplies only P030 and P048. P020 requires an independent fund-holdings disclosure. Each summary must be verified by the cutoff. |
 | Facts | A dictionary of up to 16 distinct opaque IDs in the range `F1` through `F99`. Values are caller-prepared English descriptions of observation types. Keep issuer identity, ticker, amounts, URLs and raw provider data in the evidence packet. |
 | Text and request size | Each value is nonblank text up to 1,024 UTF-8 bytes, using printable characters and whitespace. The serialized request has an 8,192-byte limit. |
 | Selection | A dictionary keyed by supplied teaching IDs. Each value contains one or two distinct supplied fact IDs, in relevance order. A fact can be relevant to multiple teachings. Omitted teachings represent abstentions. Empty input maps or complete abstention produce `{}`. |
@@ -22,19 +22,18 @@ The identifier `MODEL_ID = "apple-nl-sentence-en-r1-selector-v1"` covers the req
 
 ## Observed on the project Mac
 
-On December 11, 2026, macOS 26.7.3 on arm64 supplied both the English sentence embedding and the 300-dimensional English word embedding. The sentence selector took 0.098 seconds for the three verified summaries with the two packet descriptions below.
+On December 11, 2026, the English revision 1 model on macOS 26.7.3 arm64 processed the two production teaching summaries and these exact packet descriptions in 0.10 seconds.
 
 | Supplied ID | Exact description |
 | --- | --- |
 | F1 | Reported annual net income or loss. |
-| F2 | Reported annual net cash from operating activities. |
+| F2 | Reported annual net cash provided by or used in operating activities. |
 
-| Teaching | Result | Interpretation |
+| Teaching | Model response | References retained by the filing pipeline |
 | --- | --- | --- |
-| P020 | F2 | Operating cash surfaced as general company context. It provides no evidence of an increase in a fund’s share count or a price breakout. |
-| P030 | F1, F2 | Both observations are leads for reviewing the company screen. An operating cash figure alone cannot establish free cash flow, and a single annual value cannot establish growth. |
-| P048 | F1 | The annual income observation points to earnings. Evaluating persistence and price behavior requires further history. |
+| P030, company screening | F1 | F1, the reported earnings observation. The company's earnings trend and free cash flow require further evidence. |
+| P048, earnings through price weakness | F1, F2 | F1. The deterministic check allows an earnings observation for this lesson. The two filing concepts supply no price or resistance history. |
 
-With the same P048 summary and only the description “The landlord extended an office lease.”, the selector returned `{}`. For a separate P020 example, a candidate describing a fund’s increasing ownership over successive quarters ranked first. Moving that description from F3 to F1 moved the selected ID to F1.
+An unrelated office lease description returned an empty selection for P048. Model output can vary with phrasing. The scanner retains the underlying filing observations for the reader regardless of which references the model selects.
 
 Run `python3 -m unittest -v tests.test_evidence_model` for the boundary checks and the installed-model examples. The model tests probe the requested local revision before running.

@@ -16,7 +16,11 @@ from .sessions import market_scope
 
 
 EASTERN = ZoneInfo("America/New_York")
-CONTEXT = ("P020", "P030", "P048")
+# A corporate filing can supply earnings context. P020 requires separate fund holdings.
+FILING_CONTEXT = {
+    "P030": {"NetIncomeLoss", "NetCashProvidedByUsedInOperatingActivities"},
+    "P048": {"NetIncomeLoss"},
+}
 MAX_RECORDS = 512
 MAX_BYTES = 2048
 
@@ -52,9 +56,18 @@ def _valid(selection, teachings, packet):
     return True
 
 
+def _applicable(selection, packet):
+    kept = {}
+    for lesson, fact_ids in selection.items():
+        refs = [i for i in fact_ids if packet["concepts"][i] in FILING_CONTEXT[lesson]]
+        if refs:
+            kept[lesson] = refs
+    return kept
+
+
 def _teaching_context(strategy):
     summaries = strategy.get("teaching_sources", {})
-    return {key: summaries[key] for key in CONTEXT if key in summaries}
+    return {key: summaries[key] for key in FILING_CONTEXT if key in summaries}
 
 
 def _no_duplicate_keys(pairs):
@@ -69,10 +82,10 @@ def _no_duplicate_keys(pairs):
 def _read(archive, key, as_of, teachings, packet):
     """Only return a complete, fixed-cutoff record that still matches all current inputs."""
     cutoff = _freeze(as_of)
-    if archive is None or as_of < cutoff:
+    if archive is None:
         return None
     try:
-        with publication_lock(archive, fcntl.LOCK_SH | fcntl.LOCK_NB):
+        with publication_lock(archive, fcntl.LOCK_SH):
             path = archive / f"{key}.json"
             if any(archive.glob(f".capture-{path.name}.pending-*")):
                 return None
@@ -88,33 +101,39 @@ def _read(archive, key, as_of, teachings, packet):
             return None
         from .evidence_model import MODEL_ID
         completed = instant(record["completed_at"])
-        if (record["model"] != MODEL_ID or completed >= cutoff or _freeze(completed) != cutoff
-                or not _valid(record["selected"], teachings, packet)):
+        if (record["model"] != MODEL_ID or completed > as_of or completed >= cutoff or _freeze(completed) != cutoff
+                or not _valid(record["selected"], teachings, packet)
+                or _applicable(record["selected"], packet) != record["selected"]):
             return None
         return record["selected"]
     except (OSError, ValueError, AttributeError, KeyError, TypeError, OverflowError, RecursionError):
         return None
 
 
-def _save(archive, key, record, completed, deadline):
+def _save(archive, key, record, completed, deadline, teachings, packet):
     archive.mkdir(mode=0o700, parents=True, exist_ok=True)
     raw = _json({**record, "sha256": hashlib.sha256(_json(record)).hexdigest()})
     if len(raw) > MAX_BYTES:
-        return False
+        return "deterministic_fallback"
     with (archive / ".writer.lock").open("a") as guard:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
         path = archive / f"{key}.json"
-        if path.exists() or sum(1 for _ in archive.iterdir()) >= MAX_RECORDS + 1:
-            return False
+        if path.exists():
+            if _read(archive, key, _clock(), teachings, packet) is not None:
+                return "reused"
+            return "deterministic_fallback"
+        if sum(1 for _ in archive.iterdir()) >= MAX_RECORDS + 1:
+            return "archive_full"
         publish_immutable(path, raw, completed, deadline)
-        return True
+        return "archived" if record["selected"] else "abstained"
 
 
 def annotate_capture(as_of, market, sessions, market_archive, deadline):
-    """Optional stage after market verification. It can never change the market receipt status."""
+    """Freeze reading pointers after market verification and before the Eastern cutoff."""
     try:
         from .evidence_model import MAX_SECONDS, MODEL_ID, select_evidence
-        if _clock() >= deadline or deadline != _freeze(as_of):
+        started = _clock()
+        if started >= deadline or deadline != _freeze(as_of):
             return "deadline"
         strategy = rule_state(as_of)
         teachings = _teaching_context(strategy)
@@ -127,6 +146,10 @@ def annotate_capture(as_of, market, sessions, market_archive, deadline):
         if len(packets) != 1:
             return "no_evidence"
         packet = packets[0]
+        archive = root / "analysis"
+        key = _key(as_of, market, teachings, packet)
+        if _read(archive, key, started, teachings, packet) is not None:
+            return "reused"
         if _clock() + timedelta(seconds=MAX_SECONDS + 2) >= deadline:
             return "deadline"
         selected = select_evidence(teachings.copy(), packet["descriptions"].copy())
@@ -135,11 +158,10 @@ def annotate_capture(as_of, market, sessions, market_archive, deadline):
             return "deadline"
         if not _valid(selected, teachings, packet):
             return "deterministic_fallback"
-        key = _key(as_of, market, teachings, packet)
+        selected = _applicable(selected, packet)
         record = {"input": key, "model": MODEL_ID, "completed_at": completed.isoformat(),
                   "selected": selected}
-        if _save(root / "analysis", key, record, completed, deadline):
-            return "archived" if selected else "abstained"
+        return _save(archive, key, record, completed, deadline, teachings, packet)
     except (OSError, ImportError, RuntimeError, ValueError, KeyError, TypeError, OverflowError):
         pass
     return "deterministic_fallback"
@@ -161,18 +183,13 @@ def analysis_lines(as_of, market, strategy, filings, sessions, countries, archiv
         return lines + ["AI analysis skipped. No usable issuer-matched filing and prior-session price."]
     packet = packets[0]
     key = _key(as_of, market, teachings, packet)
-    selected = _read(archive, key, as_of, teachings, packet)
+    selected = _read(archive, key, as_of, teachings, packet) if as_of >= _freeze(as_of) else None
     lines.append(packet["identity"])
     lines.extend(f"- {fact_id}: {fact}" for fact_id, fact in packet["facts"].items())
     if selected is None:
         lines.append("Deterministic filing summary. No usable frozen model selection at this cutoff.")
     else:
-        pointers = []
-        for lesson, ids in sorted(selected.items()):
-            # The sustained-earnings lesson can refer only to a reported earnings observation.
-            ids = [i for i in ids if lesson != "P048" or packet["concepts"][i] == "NetIncomeLoss"]
-            if ids:
-                pointers.append(f"{lesson} ({', '.join(ids)})")
+        pointers = [f"{lesson} ({', '.join(ids)})" for lesson, ids in sorted(selected.items())]
         if pointers:
             lines.append("Local AI reading pointers: " + ", ".join(pointers) + ".")
         else:
