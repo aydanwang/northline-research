@@ -95,6 +95,11 @@ class BriefCommandTests(unittest.TestCase):
         self.assertIn("XCNQ trading-venue close", report)
         self.assertNotIn("XNYS SAMPLE", report)
         self.assertNotIn("STALE", report)
+        # The desktop omits the closed country on these dates.
+        scoped = render_brief(cutoff, market, rule, countries=frozenset({"CA"}))
+        self.assertIn("US — no regular session today (XNYS calendar closed).", scoped)
+        self.assertIn("XTSE SAMPLE", scoped)
+        self.assertNotIn("XNYS SAMPLE", scoped)
 
     def test_empty_results_cannot_turn_calibration_into_a_no_match(self):
         market = {"status": "complete", "gaps": [], "markets": [
@@ -149,6 +154,8 @@ class BriefCommandTests(unittest.TestCase):
                     report = output.read_text()
                     for country in ("US", "CA"):
                         self.assertEqual(f"FIX-{country}" in report, country in expected)
+                        self.assertEqual(f"{country} — excluded by the desktop open-market list" in report,
+                                         country not in expected)
                     self.assertEqual("US filing test marker" in report, "US" in expected)
                     for gap in scoped:
                         self.assertEqual(gap["message"] in report,
