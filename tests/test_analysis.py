@@ -113,3 +113,54 @@ class FrozenAnalysisTests(unittest.TestCase):
             self.assertIn("Deterministic filing summary", self.lines())
         self.packets.return_value = [{**PACKET, "facts": {**PACKET["facts"], "F1": "Corrected filing value."}}]
         self.assertIn("Deterministic filing summary", self.lines())
+
+
+class PilotToBriefTests(unittest.TestCase):
+    def test_pilot_archives_matched_evidence_then_scanner_renders_offline(self):
+        from contextlib import redirect_stdout
+        import io
+        from northline import scan
+        from northline.filings import STAMP_FORMAT
+        from northline.market import providers
+        from northline.market.__main__ import main as market_main
+        from tests.test_evidence_packets import FIGI, filings
+        from tests.test_market import CLOCK, sample_download
+
+        def fixture_download(url, limit):
+            return sample_download(url, limit).replace(b"FIGI-NMS", FIGI.encode())
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            normalized = root / "filings" / CLOCK.strftime(STAMP_FORMAT) / "normalized"
+            normalized.mkdir(parents=True)
+            dated = {"version": 1, "observed_at": CLOCK.isoformat(), "universe": "listing-map",
+                     **filings()}
+            (normalized / "filings.json").write_text(json.dumps(dated))
+            archive, output = root / "market", root / "brief.txt"
+            with (patch.object(providers, "download", side_effect=fixture_download),
+                  patch.object(providers, "now", return_value=CAPTURE),
+                  patch("northline.market.now", return_value=CAPTURE),
+                  patch("northline.market.pilot.now", return_value=CAPTURE),
+                  patch.object(analysis, "_clock", return_value=CAPTURE),
+                  patch.dict("os.environ", {"NORTHLINE_OPEN_MARKETS": "US,Canada"}),
+                  patch("northline.evidence_model.select_evidence", return_value={"P048": ["F1"]}) as model,
+                  redirect_stdout(io.StringIO()) as stdout):
+                self.assertEqual(0, market_main(["pilot", "--archive", str(archive)]))
+                result = json.loads(stdout.getvalue())
+                self.assertEqual(("verified", "archived"), (result["status"], result["evidence_analysis"]))
+                model.assert_called_once()
+            args = ["--as-of", CUTOFF.isoformat(), "--output", str(output), "--archive", str(archive)]
+            with (patch("northline.scan.datetime", wraps=datetime) as clock,
+                  patch("northline.evidence_model.select_evidence", side_effect=AssertionError("inference on replay")),
+                  patch.dict("os.environ", {"NORTHLINE_OPEN_MARKETS": "US,Canada"})):
+                clock.now.return_value = CUTOFF
+                self.assertEqual(0, scan.main(args))
+                brief = output.read_text()
+                self.assertIn("Local AI reading pointers: P048 (F1)", brief)
+                self.assertIn("Strategy: CALIBRATION", brief)
+                self.assertIn("2,468 USD", brief)
+                with patch.dict("os.environ", {"NORTHLINE_OPEN_MARKETS": "Canada"}):
+                    self.assertEqual(0, scan.main(args))
+                    canada = output.read_text()
+                    self.assertNotIn("XNAS DEMO", canada)
+                    self.assertNotIn("Local AI reading pointers", canada)
