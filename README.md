@@ -1,6 +1,6 @@
 # Northline Research
 
-A private premarket equity research service for US and Canadian exchange-listed stocks. The daily email targets 9:00 a.m. America/New_York on mornings when either market opens. Findings cite a verified teaching and timestamped market evidence. The service supports research and paper tracking.
+A private research service for US and Canadian exchange-listed stocks and a limited US options sample. The daily equity email targets 9:00 a.m. America/New_York on mornings when either market opens. The local dashboard adds conditional paper options recommendations.
 
 [End-to-end build prompt](BUILD-PROMPT.md) · [Project instructions](AGENTS.md)
 
@@ -13,7 +13,32 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-### 08:20 Eastern pilot collection
+## Open the local dashboard
+
+From the registered checkout, start the dashboard with the existing virtual environment.
+
+```sh
+.venv/bin/python -m northline.dashboard
+```
+
+Open [Northline on this Mac](http://127.0.0.1:8765). Stop the process with Control-C. It binds only to loopback. Keep the app and its downloads private. It has no brokerage connection, background schedule or send action.
+
+* **Overview** charts verified split-adjusted closing prices. The chart periods use 5, 21, 63 or all available consecutive sessions. Price changes compare the first and last displayed closes. Highs and lows are closing prices. Search the directory with ⌘ K. Use Markets to check the venue and currency of each price.
+* **Snapshots** are selected from the date button. Morning brief uses the 08:45 Eastern cutoff. Research includes observations up to the selected day's first in-scope regular close, exclusive. After the close it is labeled Archive. Check the dates on the stock and option quotes. The latest saved research day can be older than today.
+* **Options** shows four possible setups. A VIX match only identifies strategies worth examining. Select a strike to compare dates. Choose **Find a paper trade** to compare all available terms using your own dated thesis, acceptable price, horizon, risk limit, fee, exit plan and any collateral. Review the reason, risks, alternatives and maximum loss, then save a local text plan if useful. The app never assumes a position, pattern or account balance. The plan represents a simulation and records no performance.
+* **Sources** links the neutral lesson IDs to their public originals. [Trade examples and ranking conventions](docs/options-rationale.md) · [Dated options rulebook](docs/options-sources.md)
+
+### Option data availability
+
+The pilot tries to capture a [prior US VIX close](docs/volatility.md) when the US is open and there is time. The [free historical options feed](https://www.marketdata.app/docs/account/data-freshness/) releases the prior session at the next open plus one second, normally **09:30:01 Eastern**. For a missing sample, open today's research view after release and choose **Collect prior-close quotes** on Options. That action can request one chain tied to the verified US listing with a 15-minute cooldown. It cannot change the morning cutoff. The same collection is available from the command line.
+
+```sh
+.venv/bin/python -m northline.option_chain refresh
+```
+
+The default capture covers one verified US equity, up to 64 contracts and four expiry dates. Canadian option chains are unavailable. The [option archive guide](docs/option-data.md) covers authorized local imports, timing and retention. Without a timely import the morning brief can flag a volatility match but cannot include these later quotes. A recommendation requires the interactive paper review.
+
+## 08:20 Eastern pilot collection
 
 Run this command from the registered checkout for the desktop's 08:20 America/New_York job. It writes dated observations to the ignored local archive.
 

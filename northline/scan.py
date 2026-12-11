@@ -11,6 +11,7 @@ from .analysis import analysis_lines
 from .filings import load_filings
 from .market import load_market
 from .observations import paper_lines
+from .options import option_lines, option_screen
 from .rules import rule_state
 from .sessions import market_scope, session_context
 
@@ -96,6 +97,7 @@ def filing_lines(filings: dict) -> list[str]:
 def render_brief(
     as_of: datetime, market: dict, strategy: dict, filings: dict | None = None,
     countries: frozenset[str] = frozenset(("US", "CA")), analysis_archive: Path | None = None,
+    options: dict | None = None,
 ) -> str:
     coverage = {"complete": "COMPLETE", "partial": "PARTIAL", "data_failure": "DATA FAILURE"}[
         market["status"]
@@ -142,6 +144,7 @@ def render_brief(
     lines.extend(market_lines(market, sessions, countries))
     lines.append("Current quotes: unavailable in this scan.")
     lines.extend(paper_lines(as_of, market, scoped_sessions))
+    lines.extend(option_lines(options))
     if gaps:
         lines.extend(["", "Coverage gaps", *[f"- {item}" for item in gaps]])
     if filings is not None and "US" in open_countries:
@@ -202,6 +205,21 @@ def write_brief(output: Path, content: str) -> None:
             temp.unlink(missing_ok=True)
 
 
+def read_scan(as_of, archive, countries, filings_archive=None):
+    """Share one set of dated inputs between the scanner and the dashboard."""
+    market = load_market(as_of, archive)
+    filings = None
+    if "US" in countries:
+        filings = load_filings(as_of, filings_archive or archive.parent / "filings")
+    try:
+        sessions = session_context(as_of)
+    except (ImportError, ValueError, OverflowError):
+        sessions = {}
+    options = option_screen(as_of, archive.parent, market, sessions, countries)
+    return dict(as_of=as_of, market=market, strategy=rule_state(as_of), filings=filings,
+                countries=countries, analysis_archive=archive.parent / "analysis", options=options)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", required=True, type=cutoff_timestamp, metavar="TIMESTAMP")
@@ -217,12 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("the cutoff has not occurred yet")
     try:
         countries = market_scope(os.environ.get("NORTHLINE_OPEN_MARKETS"))
-        market = load_market(args.as_of, args.archive)
-        strategy = rule_state(args.as_of)
-        filings = None
-        if "US" in countries:
-            filings = load_filings(args.as_of, args.filings_archive or args.archive.parent / "filings")
-        brief = render_brief(args.as_of, market, strategy, filings, countries, args.archive.parent / "analysis")
+        brief = render_brief(**read_scan(args.as_of, args.archive, countries, args.filings_archive))
         write_brief(args.output, brief)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"northline.scan: {exc}\n")

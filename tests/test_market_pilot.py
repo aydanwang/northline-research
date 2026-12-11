@@ -36,7 +36,8 @@ class PilotTests(unittest.TestCase):
         with (patch.object(providers, "download", side_effect=download) as fetch,
               patch.object(providers, "now", return_value=stamp),
               patch("northline.market.now", side_effect=archive_clock or (lambda: written)),
-              patch("northline.market.pilot.now", side_effect=[start, written, finished, completed or finished]),
+              patch("northline.market.pilot.now", side_effect=[start, written, finished,
+                                                            completed or finished, completed or finished]),
               redirect_stdout(io.StringIO()) as stdout):
             code = main(["pilot", "--archive", str(self.archive)])
         return code, json.loads(stdout.getvalue()), fetch.call_count
@@ -60,6 +61,22 @@ class PilotTests(unittest.TestCase):
         self.assertEqual((2, "late"), (code, receipt["status"]))
         self.assertLess(datetime.fromisoformat(receipt["verified_at"]), CUTOFF)
         self.assertEqual(receipt["completed_at"], CUTOFF.isoformat())
+
+    def test_optional_volatility_respects_the_market_deadline(self):
+        with (patch("northline.market.pilot.option_sources", return_value={"P033": {}}),
+              patch("northline.market.pilot.refresh_vix") as fetch):
+            code, receipt, _ = self.attempt()
+            self.assertEqual((0, "archived"), (code, receipt["vix"]))
+            fetch.assert_called_once_with(self.archive.parent / "volatility", publish_before=CUTOFF)
+            fetch.side_effect = RuntimeError("no VIX response")
+            code, receipt, _ = self.attempt(stamp=MORNING + TICK)
+            self.assertEqual((0, "unavailable"), (code, receipt["vix"]))
+            code, receipt, _ = self.attempt(stamp=MORNING + 2 * TICK, finished=CUTOFF - TICK)
+            self.assertEqual((0, "deadline"), (code, receipt["vix"]))
+            # Market verification left ample time, but optional analysis used it.
+            code, receipt, _ = self.attempt(stamp=MORNING + 3 * TICK, completed=CUTOFF - timedelta(seconds=5))
+            self.assertEqual((0, "deadline"), (code, receipt["vix"]))
+            self.assertEqual(2, fetch.call_count)
 
     def test_one_country_outage_supersedes_recent_good_capture(self):
         for country in ("CA", "US"):
