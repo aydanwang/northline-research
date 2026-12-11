@@ -106,6 +106,49 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual("data_failure", load_market(later, self.archive)["status"])
         self.assertEqual(before, load_market(CLOCK, self.archive))
 
+    def test_reports_first_missing_provenance_and_replays_later_valid_capture(self):
+        snapshot = collect()
+        later = CLOCK + timedelta(minutes=1)
+        expected = copy.deepcopy(snapshot)
+        expected["snapshot_at"] = later.isoformat()
+        valid_path = self.store_unchecked(expected)
+        expected["snapshot_id"] = hashlib.sha256(valid_path.read_bytes()).hexdigest()
+
+        sources = {row["source_id"]: row for row in snapshot["sources"]}
+        history, = snapshot["daily_history"]
+        # Later missing fields must not mask the first missing piece of evidence.
+        for record, field, missing in [
+            (history["basis"], "actions", "corporate-action records for daily history"),
+            (sources["us-identity"], "issue", "provider issue record for daily history"),
+            (history, "issue_type", "provider issue type for daily history"),
+            (sources["directory-version"], "version", "revision on the listing directory reference receipt"),
+            (sources["directory-NMS"], "version", "revision on a listing directory receipt"),
+        ]:
+            with self.subTest(missing=missing):
+                del record[field]
+                path = self.store_unchecked(snapshot)
+                result = load_market(CLOCK, self.archive)
+                message = f"Market archive unavailable (missing {missing})."
+                self.assertEqual("data_failure", result["status"])
+                self.assertEqual([], result["markets"])
+                self.assertEqual([], result["daily_history"])
+                self.assertEqual([message], result["gaps"])
+                self.assertEqual([{"country": None, "exchange": None, "message": message}], result["scoped_gaps"])
+                self.assertEqual(expected, load_market(later, self.archive))
+                path.unlink()
+
+    def test_failed_reference_lookup_needs_no_revision_without_directory_receipts(self):
+        response = b'{"object":{"type":"tree"}}'
+        with patch.object(p, "download", return_value=response), patch.object(p, "now", return_value=CLOCK):
+            snapshot = p.collect()
+        reference, = snapshot["sources"]
+        self.assertEqual("directory-version", reference["source_id"])
+        self.assertNotIn("version", reference)
+        path = self.store_unchecked(snapshot)
+        result = load_market(CLOCK, self.archive)
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), result["snapshot_id"])
+        self.assertIn("Directory version unavailable (invalid source revision).", result["gaps"])
+
     def test_invalid_previous_capture_is_retained_and_counted(self):
         old = collect()
         stamp = CLOCK - timedelta(minutes=1)
@@ -136,6 +179,9 @@ class ArchiveTests(unittest.TestCase):
             "bar from future": lambda s: s["daily_history"][0]["bars"][0].update(available_at=later),
             "bar revision from future": lambda s: s["daily_history"][0]["bars"][0].update(provider_updated_date="2030-01-01"),
             "basis tampering": lambda s: s["daily_history"][0]["basis"].update(splits=[]),
+            "directory revision mismatch": lambda s: next(
+                x for x in s["sources"] if x["source_id"] == "directory-version"
+            ).update(version="b" * 40),
             "issue swap": lambda s: s["daily_history"][0].update(composite_figi="different"),
             "wrong venue": lambda s: s["markets"][0]["prices"][0].update(exchange="XTSE"),
             "unknown source": lambda s: s["markets"][0]["listings"][0].update(source_id="made-up"),
