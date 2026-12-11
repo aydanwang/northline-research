@@ -14,12 +14,16 @@ from .rules import rule_state
 from .sessions import session_context
 
 
-def market_lines(market: dict, sessions: dict) -> list[str]:
+def market_lines(market: dict, sessions: dict, countries: frozenset[str]) -> list[str]:
     """Summarize directory breadth and show one traceable price per open venue."""
     lines = []
     for country, session in sessions.items():
         if not session["open"]:
-            lines.append(f"{country} — no regular session today ({session['calendar']}).")
+            lines.append(f"{country} — no regular session today ({session['calendar']} calendar closed).")
+            continue
+        if country not in countries:
+            lines.append(f"{country} — excluded by the desktop open-market list "
+                         f"(regular session on the {session['calendar']} calendar).")
             continue
         prior = session["previous_close"]
         lines.append(f"{country} — regular session scheduled today. Latest completed close {prior}.")
@@ -97,14 +101,14 @@ def render_brief(
     ]
     gaps = []
     try:
-        sessions = {country: details for country, details in session_context(as_of).items()
-                    if country in countries}
+        sessions = session_context(as_of)
     except (ImportError, ValueError, OverflowError) as exc:
         sessions = {}
         if coverage == "COMPLETE":
             coverage = "PARTIAL"
         gaps.append(f"Session calendars unavailable ({type(exc).__name__}).")
-    open_countries = {country for country, details in sessions.items() if details["open"]}
+    scoped_sessions = {country: details for country, details in sessions.items() if country in countries}
+    open_countries = {country for country, details in scoped_sessions.items() if details["open"]}
     if open_countries == {"US", "CA"}:
         gaps.extend(market["gaps"])
     elif "scoped_gaps" in market:
@@ -134,13 +138,16 @@ def render_brief(
         lines.append(f"Archive snapshot: {market['snapshot_at']}")
     if market.get("snapshot_id"):
         lines.append(f"Snapshot SHA-256: {market['snapshot_id']}")
-    lines.extend(market_lines(market, sessions))
+    lines.extend(market_lines(market, sessions, countries))
     lines.append("Current quotes: unavailable in this scan.")
-    lines.extend(paper_lines(as_of, market, sessions))
+    lines.extend(paper_lines(as_of, market, scoped_sessions))
     if gaps:
         lines.extend(["", "Coverage gaps", *[f"- {item}" for item in gaps]])
-    if filings is not None and sessions.get("US", {}).get("open"):
+    if filings is not None and "US" in open_countries:
         lines.extend(filing_lines(filings))
+    if strategy.get("entry_conditions"):
+        lines.extend(["", "Initial-entry conditions under calibration"])
+        lines.extend(f"- {condition}" for condition in strategy["entry_conditions"])
     lines.extend(["", "Calibration", *[f"- {item}" for item in strategy["reasons"]]])
     if strategy["sources"]:
         lines.extend(["", "Strategy references", *strategy["sources"]])

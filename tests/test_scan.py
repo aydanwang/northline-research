@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from northline.rules import rule_state
 from northline.scan import cutoff_timestamp, main, render_brief, write_brief
 
 
@@ -95,6 +96,11 @@ class BriefCommandTests(unittest.TestCase):
         self.assertIn("XCNQ trading-venue close", report)
         self.assertNotIn("XNYS SAMPLE", report)
         self.assertNotIn("STALE", report)
+        # The desktop omits the closed country on these dates.
+        scoped = render_brief(cutoff, market, rule, countries=frozenset({"CA"}))
+        self.assertIn("US — no regular session today (XNYS calendar closed).", scoped)
+        self.assertIn("XTSE SAMPLE", scoped)
+        self.assertNotIn("XNYS SAMPLE", scoped)
 
     def test_empty_results_cannot_turn_calibration_into_a_no_match(self):
         market = {"status": "complete", "gaps": [], "markets": [
@@ -107,6 +113,18 @@ class BriefCommandTests(unittest.TestCase):
         )
         self.assertIn("Status: CALIBRATION\n", report)
         self.assertNotIn("NO MATCH", report)
+
+    def test_brief_dates_entry_conditions_and_keeps_calibration(self):
+        market = {"status": "data_failure", "markets": [], "gaps": ["No fixture snapshot."]}
+        before = cutoff_timestamp("2026-12-11T01:45:00-05:00")
+        after = cutoff_timestamp("2026-12-11T08:45:00-05:00")
+        earlier = render_brief(before, market, rule_state(before))
+        current = render_brief(after, market, rule_state(after))
+        self.assertNotIn("Initial-entry conditions under calibration", earlier)
+        self.assertIn("Initial-entry conditions under calibration", current)
+        self.assertIn("- P020 —", current)
+        self.assertIn("- P048 —", current)
+        self.assertIn("Initial entries and additions are inactive", current)
 
     def test_closed_session_is_reported_without_issuer_observations(self):
         report = render_brief(
@@ -149,6 +167,8 @@ class BriefCommandTests(unittest.TestCase):
                     report = output.read_text()
                     for country in ("US", "CA"):
                         self.assertEqual(f"FIX-{country}" in report, country in expected)
+                        self.assertEqual(f"{country} — excluded by the desktop open-market list" in report,
+                                         country not in expected)
                     self.assertEqual("US filing test marker" in report, "US" in expected)
                     for gap in scoped:
                         self.assertEqual(gap["message"] in report,

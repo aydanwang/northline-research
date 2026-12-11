@@ -42,13 +42,49 @@ class RuleStateTests(unittest.TestCase):
             for action in ("entry", "add"):
                 self.assertFalse(eligibility(known, action)["eligible"])
 
+    def test_each_entry_setup_first_appears_at_its_own_verification(self):
+        commissioning = instant("2026-12-11T01:45:00-05:00")
+        self.assertNotIn("entry_conditions", rule_state(commissioning))
+        for decision in replay(commissioning)["decisions"]:
+            self.assertNotIn("entry_conditions", decision)
+
+        pages = _rulebook()["sources"]
+        for source_id, evidence in [("P020", "Form 13F"), ("P048", "resistance")]:
+            with self.subTest(source_id=source_id):
+                source = next(s for s in pages if s["id"] == source_id)
+                known = instant(source["verified_at"])
+                before = rule_state(known - timedelta(microseconds=1))
+                after = rule_state(known)
+                added = set(after["entry_conditions"]) - set(before.get("entry_conditions", []))
+                self.assertEqual(len(added), 1)
+                condition = added.pop()
+                self.assertTrue(condition.startswith(f"{source_id} — "))
+                self.assertIn(evidence, condition)
+                self.assertIn("cutoff", condition)
+                self.assertNotIn(source["url"], before["sources"])
+                self.assertIn(source["url"], after["sources"])
+                entry, add = replay(known)["decisions"]
+                self.assertEqual(entry["entry_conditions"], after["entry_conditions"])
+                self.assertNotIn("entry_conditions", add)
+                self.assertFalse(entry["eligible"])
+                self.assertFalse(add["eligible"])
+
     def test_new_source_version_and_its_question_start_at_verification(self):
-        first, *others = _rulebook()["sources"]
+        first = next(s for s in _rulebook()["sources"] if s["id"] == "P020")
+        others = [s for s in _rulebook()["sources"] if s["id"] != first["id"]]
         changed = dict(first, verified_at="2026-12-14T16:00:00Z", text_sha256="a" * 64,
-                       questions=[{"question": "Fictional revision?"}])
+                       questions=[{"question": "Fictional revision?"}],
+                       entry_conditions=["Fictional revised condition."])
         with patch("northline.rules._rulebook", return_value={"sources": [changed, *others, first]}):
             before, after = (instant(s) for s in ("2026-12-14T15:59:59Z", changed["verified_at"]))
             self.assertNotIn("Fictional revision?", rule_state(before)["reasons"])
+            revised_condition = "P020 — Fictional revised condition."
+            self.assertNotIn(revised_condition, rule_state(before)["entry_conditions"])
+            before_conditions = set(rule_state(before)["entry_conditions"])
+            after_conditions = set(rule_state(after)["entry_conditions"])
+            self.assertEqual(after_conditions - before_conditions, {revised_condition})
+            self.assertEqual(before_conditions - after_conditions,
+                             {f"P020 — {condition}" for condition in first["entry_conditions"]})
             unchanged = {s["id"]: s["text_sha256"] for s in others}
             for cutoff, version in [(before, first), (after, changed)]:
                 hashes = {s["id"]: s["text_sha256"] for s in source_versions(cutoff)}

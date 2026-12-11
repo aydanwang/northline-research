@@ -24,3 +24,14 @@ shasum -a 256 var/commissioning-replay.txt
 The 114-entry reading inventory has 12 independently verified public originals. All 109 distinct populated short links redirected to an app-store listing on the desktop check. The source audit records the missing items, duplicate links and confirmed public versions. [Source audit](../docs/source-index.md)
 
 The desktop lead can track the modified indicator, first-entry prerequisites, company-screen comparisons and exit questions in the private issue. [Strategy decisions](https://github.com/aydanwang/northline-research/issues/1)
+
+## Pre-cutoff pilot verification
+
+On December 11, 2026, the manual pilot wrote a fresh capture at 02:10:20.411 Eastern and verified the saved archive at 02:10:20.426. The cutoff was 08:45 Eastern. The registered checkout retains the JSON receipt at `var/receipts/pilot-20261211T071020Z.json`. Its market snapshot SHA-256 is `4c0ea482120dc6232b99f0c2d1d3b7f863d64527122822961d3a720ed2829867`.
+
+| Country | Listing records | Matched closing prices for December 10 |
+| --- | ---: | ---: |
+| US | 6,732 | 1 |
+| Canada | 3,531 | 857 |
+
+The corresponding brief at `var/briefs/pilot-20261211T071021Z.txt` used a 02:10:21 Eastern cutoff. It reports partial price coverage, the two dated entry conditions and strategy calibration. The desktop lead owns the separate 08:20 collection job.

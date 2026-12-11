@@ -11,6 +11,7 @@ import os
 import re
 import tempfile
 import zlib
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -35,11 +36,30 @@ def failure(message, snapshot_at=None):
             "scoped_gaps": [scoped_gap(message)]}
 
 
+@contextmanager
+def publication_lock(archive, mode):
+    """Keep readers outside the short publication/rollback interval."""
+    fd = os.open(archive, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, mode)
+        yield
+    finally:
+        os.close(fd)
+
+
 def snapshot_files(archive):
+    try:
+        with publication_lock(archive, fcntl.LOCK_SH):
+            paths = list(archive.glob("*.json.gz"))
+            # A killed pilot can leave its link alongside the staging file before the deadline check.
+            pending = {p.name.removeprefix(".capture-").partition(".pending-")[0]
+                       for p in archive.glob(".capture-*.json.gz.pending-*")}
+    except FileNotFoundError:
+        return []
     files = []
-    for path in archive.glob("*.json.gz"):
+    for path in paths:
         match = NAME.fullmatch(path.name)
-        if match:
+        if match and path.name not in pending:
             try:
                 stamp = datetime.strptime(match[1], DATE_FORMAT).replace(tzinfo=timezone.utc)
             except ValueError:
@@ -111,8 +131,8 @@ def compare(previous, current):
         }
 
 
-def refresh(archive: Path) -> Path:
-    """Write an immutable capture, reusing a usable one for up to 15 minutes."""
+def refresh(archive: Path, *, reuse_recent: bool = True, publish_before: datetime | None = None) -> Path:
+    """Write an immutable capture, optionally reusing a usable one for up to 15 minutes."""
     archive = Path(archive)
     archive.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (archive / ".refresh.lock").open("a") as lock:
@@ -124,44 +144,53 @@ def refresh(archive: Path) -> Path:
         previous = {}
         if files:
             stamp, path = files[-1]
+            age = now() - stamp
+            if age < timedelta(0):
+                raise RuntimeError("archive contains a future-dated capture; check the clock")
             try:
                 previous = read_snapshot(path, stamp)
             except ARCHIVE_ERRORS:
                 pass  # Preserve invalid or older formats, never reuse them as today's inputs.
             if len(files) > 1 and files[-2][0] == stamp:
                 previous = {}
-            if previous:
-                age = now() - stamp
-                if age < timedelta(0):
-                    raise RuntimeError("archive contains a future-dated capture; check the clock")
-                if previous["status"] != "data_failure" and age < timedelta(minutes=15):
-                    return path
+            if reuse_recent and previous and previous["status"] != "data_failure" and age < timedelta(minutes=15):
+                return path
         stored = list(archive.glob("*.json.gz"))
         size = sum(p.stat().st_size for p in stored)
         if len(stored) >= MAX_SNAPSHOTS or size >= MAX_BYTES:
             raise RuntimeError("market archive at capacity; rotate to a new archive")
         snapshot = collect()
-        if any(datetime.fromisoformat(source["retrieved_at"]) > datetime.fromisoformat(snapshot["snapshot_at"])
-               for source in snapshot["sources"]):
-            raise RuntimeError("clock moved backward during market capture")
+        stamp = datetime.fromisoformat(snapshot["snapshot_at"])
+        if stamp.tzinfo is None or stamp > now() or (files and stamp <= files[-1][0]):
+            raise RuntimeError("market capture time is in the future or did not advance")
         compare(previous, snapshot)
-        validate(snapshot, datetime.fromisoformat(snapshot["snapshot_at"]))
+        validate(snapshot, stamp)
         data = json.dumps(snapshot, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         if len(data) > MAX_JSON:
             raise RuntimeError("snapshot exceeds expanded size cap")
         payload = gzip.compress(data, compresslevel=6, mtime=0)
         if len(payload) > MAX_FILE or size + len(payload) > MAX_BYTES:
             raise RuntimeError("market archive size cap reached")
-        stamp = datetime.fromisoformat(snapshot["snapshot_at"]).astimezone(timezone.utc)
-        path = archive / f"{stamp.strftime(DATE_FORMAT)}-{hashlib.sha256(payload).hexdigest()}.json.gz"
-        with tempfile.NamedTemporaryFile(dir=archive, prefix=".capture-", delete=False) as temp:
+        utc_stamp = stamp.astimezone(timezone.utc).strftime(DATE_FORMAT)
+        path = archive / f"{utc_stamp}-{hashlib.sha256(payload).hexdigest()}.json.gz"
+        prefix = ".capture-" if publish_before is None else f".capture-{path.name}.pending-"
+        with tempfile.NamedTemporaryFile(dir=archive, prefix=prefix, delete=False) as temp:
             tmp = Path(temp.name)
             try:
                 temp.write(payload)
                 temp.flush()
                 os.fsync(temp.fileno())
                 os.chmod(tmp, 0o400)
-                os.link(tmp, path)  # atomic, and cannot replace an existing capture
+                with publication_lock(archive, fcntl.LOCK_EX):
+                    if publish_before is not None and max(stamp, now()) >= publish_before:
+                        raise RuntimeError("archive publication deadline reached; staged capture discarded")
+                    os.link(tmp, path)  # atomic, and cannot replace an existing capture
+                    if publish_before is not None and now() >= publish_before:
+                        path.unlink()
+                        raise RuntimeError("archive publication crossed the deadline; late capture discarded")
+                    tmp.unlink()
             finally:
-                tmp.unlink(missing_ok=True)
+                # Preserve the staging marker if publication stopped with the provisional link intact.
+                if tmp.exists() and not (publish_before is not None and path.exists() and tmp.samefile(path)):
+                    tmp.unlink()
         return path

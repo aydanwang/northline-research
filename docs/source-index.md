@@ -1,6 +1,6 @@
 # Public source audit
 
-Checked 2026-12-11 UTC against the [reading inventory](../references/reading-index.json) introduced in `ab174e5`. Its 114 IDs and locators matched the supplied routing list. Series 1 has 102 entries (`P`), series 2 has 12 (`E`), and lettered items retain their own IDs.
+Checked 2026-12-11 UTC against the [reading inventory](../references/reading-index.json). Its 114 IDs and locators matched the supplied routing list. Series 1 has 102 entries (`P`), series 2 has 12 (`E`), and lettered items retain their own IDs. The inventory also supplies five direct permalinks in `verified_public_pages` for P009, P020, P030, P048 and E011. All five are included in the 12 independently verified pages below.
 
 ## Where the index links go
 
