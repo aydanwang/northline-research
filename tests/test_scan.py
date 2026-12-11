@@ -120,7 +120,14 @@ class BriefCommandTests(unittest.TestCase):
         self.assertNotIn("Test-only filing coverage", report)
 
     def test_desktop_scope_filters_securities_on_a_dual_market_day(self):
-        market = {"status": "partial", "gaps": ["Archive-wide US sample FIX-US"], "markets": []}
+        scoped = [
+            {"country": "US", "exchange": "XNYS", "message": "XNYS directory NYQ unavailable."},
+            {"country": "US", "exchange": None, "message": "US public daily history unavailable."},
+            {"country": "CA", "exchange": "XCNQ", "message": "CSE venue close unavailable."},
+            {"country": None, "exchange": None, "message": "The directory can omit new listings."},
+        ]
+        market = {"status": "partial", "gaps": [gap["message"] for gap in scoped],
+                  "scoped_gaps": scoped, "markets": []}
         for country, currency, exchange in (("US", "USD", "XNYS"), ("CA", "CAD", "XTSE")):
             market["markets"].append({
                 "country": country, "name": exchange, "exchange": exchange,
@@ -143,3 +150,6 @@ class BriefCommandTests(unittest.TestCase):
                     for country in ("US", "CA"):
                         self.assertEqual(f"FIX-{country}" in report, country in expected)
                     self.assertEqual("US filing test marker" in report, "US" in expected)
+                    for gap in scoped:
+                        self.assertEqual(gap["message"] in report,
+                                         gap["country"] is None or gap["country"] in expected)

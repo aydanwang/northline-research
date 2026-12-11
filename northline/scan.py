@@ -105,11 +105,13 @@ def render_brief(
             coverage = "PARTIAL"
         gaps.append(f"Session calendars unavailable ({type(exc).__name__}).")
     open_countries = {country for country, details in sessions.items() if details["open"]}
-    if market["status"] == "data_failure" or open_countries == {"US", "CA"}:
+    if open_countries == {"US", "CA"}:
         gaps.extend(market["gaps"])
-    elif open_countries and market["status"] == "partial":
-        gaps.append("Directory membership and prior-session prices are partial for the open "
-                    "market. Venue counts above show the available coverage.")
+    elif "scoped_gaps" in market:
+        gaps.extend(gap["message"] for gap in market["scoped_gaps"]
+                    if gap["country"] is None or gap["country"] in open_countries)
+    elif market["status"] == "data_failure":
+        gaps.extend(market["gaps"])
     if open_countries and not any(
         venue["country"] in open_countries and venue["listing_count"] > 0
         for venue in market["markets"]

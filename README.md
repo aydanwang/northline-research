@@ -6,7 +6,7 @@ A private premarket equity research service for US and Canadian exchange-listed 
 
 ## Run the scanner
 
-From the repository root, install the regular-session calendars once.
+Use Python 3.12 from the repository root. Install the regular-session calendars once.
 
 ```sh
 python3 -m venv .venv

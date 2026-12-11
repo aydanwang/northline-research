@@ -3,7 +3,7 @@
     {
       "id": "accumulation-timing",
       "url": "https://www.blossomsocial.com/posts/POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
-      "canonical_url": "https://www.blossomsocial.com/posts/KTS-9-RE-POST-Relative-Strength-Index__POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "c85fccf6e962d987d6cd57de26e7d34bc7d67dcfd90d039cc0e3ddde80362d51",
       "original_date_as_reported": "2024-03-29",
       "commentary_date_as_reported": "2026-09-22",
       "published_at": "2026-09-22T12:11:10.198Z",
@@ -37,7 +37,7 @@
     {
       "id": "company-screen",
       "url": "https://www.blossomsocial.com/posts/POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
-      "canonical_url": "https://www.blossomsocial.com/posts/RE-POST-KTS-30-Leaps-Into-Options__POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "f8c1057bb62d2591dd648757e3110ee7d58e8eb3986c5f2d874be39ea62dca81",
       "original_date_as_reported": "2024-07-04",
       "commentary_date_as_reported": "2026-11-04",
       "published_at": "2026-11-23T20:46:55.462Z",
@@ -63,7 +63,7 @@
     {
       "id": "business-and-trend-context",
       "url": "https://www.blossomsocial.com/posts/POST-1796837204611-YagVHTFU_qoQV3QbaHcPIAvML",
-      "canonical_url": "https://www.blossomsocial.com/posts/RE-POST-KTS37-Step-Back-to-See-Long-Term-Trend__POST-1796837204611-YagVHTFU_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "1087b79b068aa8b7c4ea4f761f8068dc33e28027bd808fa68848f37f56623e6f",
       "original_date_as_reported": "2024-08-05",
       "commentary_date_as_reported": "2026-12-09",
       "published_at": "2026-12-09T17:26:44.611Z",
