@@ -1,0 +1,419 @@
+{
+  "sources": [
+    {
+      "id": "P030",
+      "title": "Long-dated options and trend context",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-04",
+      "commentary_date_as_reported": "2026-11-04",
+      "url": "https://www.blossomsocial.com/posts/POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "f8c1057bb62d2591dd648757e3110ee7d58e8eb3986c5f2d874be39ea62dca81",
+      "published_at": "2026-11-23T20:46:55.462Z",
+      "verified_at": "2026-12-11T20:36:22.021700Z",
+      "text_sha256": "b232cdfcf0be7b26ffc3fbcc706c73bb7e3cb6423419ab8593635f8c35a9aa2d",
+      "summary": "Favor longer expiries for longer trends. Check business performance, money flows and turning points, and allow for time decay.",
+      "facts": {
+        "expiry_preference": "long_dated",
+        "risks": [
+          "time_decay",
+          "short_dated_price_volatility"
+        ]
+      },
+      "locators": [
+        {
+          "kind": "context",
+          "section": "Reprint ¶17, ¶20–21",
+          "summary": "Combine rising earnings and free cash flow, institutional flows and technical turns for entry and exit. The dated cycle view anticipates a rise and a later decline, with closer attention to fundamentals as the cycle matures."
+        },
+        {
+          "kind": "risk",
+          "section": "Reprint ¶22",
+          "summary": "A smaller initial outlay can amplify returns. Time erodes option value and short maturities can be especially volatile."
+        },
+        {
+          "kind": "preference",
+          "section": "Reprint ¶28–30",
+          "summary": "Long-dated options (LEAPS) allow time for longer trends. One- and three-year charts give context. The final quarter, described as typically under three months, refers to other traders’ horizons."
+        },
+        {
+          "kind": "context",
+          "section": "Retrospective ¶32, ¶48–55, ¶59",
+          "summary": "Later commentary discusses both directions. Historical outcomes and discretionary sales establish no return target or holding period."
+        }
+      ],
+      "missing": [
+        "Comparable earnings and cash flow measures, flow confirmation and a test for a trend or cycle turn.",
+        "Minimum remaining term, strike selection, acceptable premium, sizing and a timed exit."
+      ]
+    },
+    {
+      "id": "P031",
+      "title": "Initial size and profit taking",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-16",
+      "commentary_date_as_reported": "2026-11-25",
+      "url": "https://www.blossomsocial.com/posts/POST-1795615567903-lPAMZ3O0_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "0f3a41193991f3123feefdfc1ec36dfcb68942a4e175b6f0ddadc74b13ab6d57",
+      "published_at": "2026-11-25T14:06:07.903Z",
+      "verified_at": "2026-12-11T20:36:56.154330Z",
+      "text_sha256": "bbadaa075fd9cc49a23c6b21d7f9f0f28b49f3149d196b80a018185105bf723f",
+      "summary": "Avoid uncovered calls. Start with at most two contracts until observing at least 20 complete trades. Consider taking early gains or recovering the outlay and keeping a remainder if the thesis holds.",
+      "facts": {
+        "uncovered_calls_allowed": false,
+        "initial_max_contracts": 2,
+        "minimum_completed_observations": 20,
+        "profit_taking_guidance": {
+          "approximate_gain_percent": [
+            15,
+            20
+          ],
+          "window": "under_one_month",
+          "same_day_possible": true,
+          "alternative": "recover_outlay_if_thesis_intact"
+        }
+      },
+      "locators": [
+        {
+          "kind": "veto",
+          "section": "Reprint ¶6",
+          "summary": "Selling a call without cover is excluded outright."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶7–8",
+          "summary": "Large swings motivate starting with one or two contracts, at most two until at least 20 option transactions have been observed from opening to completion."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶9",
+          "summary": "Consider closing by sale or repurchase to realize roughly 15–20% in under a month, even on entry day. The discussion of unrealized gains above 15% is an observation about reversals, without a fixed sell trigger."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶10",
+          "summary": "If the thesis still holds, an alternative is to close enough contracts to recover the original outlay and retain the rest."
+        },
+        {
+          "kind": "context",
+          "section": "Reprint ¶14–15 and retrospective ¶19–20",
+          "summary": "Options pricing may inform stock timing. The retrospective reaffirms the guidance without a forecasting formula."
+        }
+      ],
+      "missing": [
+        "Whether the initial cap applies per trade or across positions, how to count observations and size later trades.",
+        "Return basis for debits and credits, fees, exact timing, thesis validity and how to choose between exits or handle indivisible contracts.",
+        "Loss limits, time exit, treatment of the remaining position and rules for adding."
+      ]
+    },
+    {
+      "id": "P032",
+      "title": "Contract terms and capital at risk",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-17",
+      "commentary_date_as_reported": "2026-11-27",
+      "url": "https://www.blossomsocial.com/posts/POST-1795802984766-MgCb71qt_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "0082560d3a16398c79e20099dfcbc80f522f79d5a0cfabbc11168704a1a45a3e",
+      "published_at": "2026-11-27T18:09:44.766Z",
+      "verified_at": "2026-12-11T20:36:57.583866Z",
+      "text_sha256": "784a685910497ec31894e17b67c7b5adcafe48104f6f76793fa5da336092e2e0",
+      "summary": "The lessons use standard 100-share contracts. Limit derivative exposure to a fraction of the portfolio and allow for total loss of a purchased option.",
+      "facts": {
+        "standard_shares_per_contract": 100,
+        "allocation_guidance": "fraction_of_portfolio",
+        "long_premium_at_risk_percent": 100
+      },
+      "locators": [
+        {
+          "kind": "mechanics",
+          "section": "Reprint ¶3–9, ¶11–12, ¶27",
+          "summary": "The standard contract here represents 100 shares. The premium buys a time-limited right to transact at the strike. A holder can sell the contract or exercise the right before expiry."
+        },
+        {
+          "kind": "illustration",
+          "section": "Reprint ¶13–26",
+          "summary": "The pricing exercise relates value to the underlying price, strike and time remaining. It supplies no formula for fair value."
+        },
+        {
+          "kind": "risk",
+          "section": "Retrospective ¶29–31",
+          "summary": "Use only part of the portfolio for derivatives and be prepared to lose an entire option investment. The discussion of profitable trades sets no required win rate."
+        }
+      ],
+      "missing": [
+        "Portfolio fraction, exposure measure, risk budget per position and treatment of adjusted contracts.",
+        "Selection among strikes and expiries, price limits, executable quotes and exercise or close criteria."
+      ]
+    },
+    {
+      "id": "P033",
+      "title": "Buying calls for upside",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-18",
+      "commentary_date_as_reported": "2026-11-30",
+      "url": "https://www.blossomsocial.com/posts/POST-1796052480263-MQxKIC4g_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "d226bbba2de798d15697260e21ba8ff497d01397e17bcf3cb03cd05896b9ac62",
+      "published_at": "2026-11-30T15:28:00.263Z",
+      "verified_at": "2026-12-11T20:36:58.994816Z",
+      "text_sha256": "086670696c8924c6d16edb2a8724d405c65d6c34b97e5d65e1e06e5b16075bd6",
+      "summary": "The bullish call lesson cites rising channels, bull flag continuation, a falling wedge apex and VIX below 20. It favors longer expiries. A call can lose the entire premium.",
+      "facts": {
+        "strategy": "long_call",
+        "direction": "bullish",
+        "underlyings": [
+          "stock",
+          "ETF"
+        ],
+        "vix": {
+          "operator": "<",
+          "value": 20
+        },
+        "patterns": [
+          "breakout_into_ascending_channel",
+          "long_term_rising_channel",
+          "bull_flag_continuation",
+          "falling_wedge_apex"
+        ],
+        "expiry_preference": "long_dated",
+        "premium": "pay",
+        "paper_trades": 20
+      },
+      "locators": [
+        {
+          "kind": "mechanics",
+          "section": "Reprint ¶9–10, ¶19, ¶22",
+          "summary": "Pay once for the right to buy at the strike before expiry. Strikes below and above spot define in- and out-of-the-money calls. An insufficient rise can cost the whole premium."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶12–19, ¶24",
+          "summary": "The lesson links bullish stock or ETF exposure to a speculative upswing. It lists a breakout from consolidation into a rising channel, a long-term rising channel, continuation after a bull flag pole, a falling wedge apex and VIX < 20."
+        },
+        {
+          "kind": "preference",
+          "section": "Reprint ¶34–35, ¶48–49, ¶52",
+          "summary": "Favor longer expiries. Track 20 paper trades from buy to sale before committing funds."
+        },
+        {
+          "kind": "illustration",
+          "section": "Reprint ¶34, ¶40–46, ¶51",
+          "summary": "The comparison includes premium and a fee, scaling per-share cost by 100. While monitoring fundamentals, technicals and flows, a holder could sell before expiry or exercise to acquire shares."
+        },
+        {
+          "kind": "context",
+          "section": "Retrospective ¶55–56, ¶64",
+          "summary": "Evaluate net realized results across winners and options expiring worthless."
+        }
+      ],
+      "missing": [
+        "Chart interval, breakout or pattern confirmation, VIX observation time and how the signals combine.",
+        "Strike or moneyness choice, minimum maturity, maximum debit, fee rate and quote convention.",
+        "When to sell versus exercise, capital for acquiring shares and loss or time exit."
+      ]
+    },
+    {
+      "id": "P034",
+      "title": "Buying puts for downside or protection",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-18",
+      "commentary_date_as_reported": "2026-12-03",
+      "url": "https://www.blossomsocial.com/posts/POST-1796306200792-Q7ByLrrV_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "bf57f7be7a499ae0bf2e678849ee55c05125d3641e4816f9dfd4d4ec5f5106ff",
+      "published_at": "2026-12-03T13:56:40.792Z",
+      "verified_at": "2026-12-11T20:36:23.615647Z",
+      "text_sha256": "505e279a6d48a616f50e33ef329d50094a6dd27c9e4bc4b619eab991e39e1f7a",
+      "summary": "Puts can express a bearish view or hedge appreciated shares. The entry list includes downside patterns and VIX below 20. The premium can be lost in full.",
+      "facts": {
+        "strategy": "long_put",
+        "direction": "bearish_or_protective",
+        "vix": {
+          "operator": "<",
+          "value": 20
+        },
+        "patterns": [
+          "support_break_into_descending_channel",
+          "bearish_continuation_after_bounce",
+          "rising_wedge_apex",
+          "broken_momentum"
+        ],
+        "hedge_requires_existing_shares": true,
+        "expiry_preference": "long_dated",
+        "premium": "pay"
+      },
+      "locators": [
+        {
+          "kind": "mechanics",
+          "section": "Reprint ¶4–5, ¶13–17",
+          "summary": "Pay for the right to sell 100 shares per standard contract at the strike before expiry. The put can expire worthless. The gross exercise benefit when spot is below strike is their difference before premium."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶6–12",
+          "summary": "Use puts for downside exposure or inexpensive protection of an existing position after a strong rise. Look for consolidation support breaking into a falling channel, another leg down after a pennant, reverse flag or rebound, a rising wedge apex especially late in the move, or failed momentum. The list includes VIX < 20."
+        },
+        {
+          "kind": "context",
+          "section": "Reprint ¶20–23 and embedded P034A ¶25–31",
+          "summary": "The original favors low premiums ahead of a downturn but judges long-dated put entry premature in a speculative upswing. The extension explores strikes above the projected future price and longer expiries that allow time for the decline."
+        },
+        {
+          "kind": "illustration",
+          "section": "Retrospective ¶32–40",
+          "summary": "The subsequent change of cycle view and a sale before expiry illustrate discretion. They specify no hedge ratio, allocation or exit target."
+        }
+      ],
+      "missing": [
+        "Pattern and cycle confirmation, VIX timing, how entries combine, required prior rise and hedge ratio.",
+        "Strike versus expected move, minimum term, test for cheap protection and acceptable premium.",
+        "When to close or exercise, stock delivery for a directional put, loss control and hedge removal."
+      ]
+    },
+    {
+      "id": "P035",
+      "title": "Selling cash-secured puts",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-20",
+      "commentary_date_as_reported": "2026-12-05",
+      "url": "https://www.blossomsocial.com/posts/POST-1796477850819-YOCCaNS6_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "f1f94d420fdff7fe0dc9bfd31e83cc09f41e44c6eb25f2e3fbee1c11ca760af6",
+      "published_at": "2026-12-05T13:37:30.819Z",
+      "verified_at": "2026-12-11T20:36:25.389503Z",
+      "text_sha256": "0dea85b4943f305450c729c7caf4de6151d783294e901e024bd475c4c9460977",
+      "summary": "Consider selling puts on shares desired at a lower price. Favor consolidation near a low and VIX above 20. Keep cash for 100 shares per contract at the strike even if the shares fall further.",
+      "facts": {
+        "strategy": "cash_secured_put",
+        "direction": "willing_to_buy_lower",
+        "vix": {
+          "operator": ">",
+          "value": 20
+        },
+        "patterns": [
+          "entering_low_level_consolidation"
+        ],
+        "expiry_preference": "long_dated",
+        "premium": "receive",
+        "cash_required": "strike × 100 × contracts",
+        "paper_trades": 20
+      },
+      "locators": [
+        {
+          "kind": "mechanics",
+          "section": "Reprint ¶7–9, ¶15–16, ¶28",
+          "summary": "Receive premium and have enough cash to buy 100 shares per contract at the strike. Assignment obliges purchase even above the then-current market. A price crossing alone does not establish assignment."
+        },
+        {
+          "kind": "preference",
+          "section": "Reprint ¶5, ¶11–14, ¶17",
+          "summary": "A suggested starting strategy for acquiring desired shares at a lower price. Favor a developing base near a low and VIX > 20. The discussion includes out-of-favor value and company-specific weakness."
+        },
+        {
+          "kind": "guidance",
+          "section": "Reprint ¶26–28",
+          "summary": "Practice 20 trades on paper first. Longer expiries are preferred. Reviewing strikes on both sides of spot leaves the acceptable purchase price to judgment."
+        },
+        {
+          "kind": "illustration",
+          "section": "Reprint ¶23–24, ¶29 and retrospective ¶31–37",
+          "summary": "With no assignment through expiry, the seller retains premium. A rising underlying may lower the put premium and allow a profitable repurchase. Statements about unlikely assignment supply no probability or exemption from collateral."
+        }
+      ],
+      "missing": [
+        "How to confirm a base, willingness to own, acceptable purchase level, VIX timing and combination of conditions.",
+        "Strike and maturity choice, minimum credit relative to cash reserved and number of contracts within the cash budget.",
+        "Repurchase target, adverse move response, early assignment handling and subsequent share exit."
+      ]
+    },
+    {
+      "id": "P036",
+      "title": "Selling covered calls for income",
+      "version": "republication_with_commentary",
+      "original_date_as_reported": "2024-07-22",
+      "commentary_date_as_reported": "2026-12-08",
+      "url": "https://www.blossomsocial.com/posts/POST-1796730333222-6MRYcULJ_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "3576ea66ca7dfb2f7743e067d1ad60c1bb2589bcdc8a3f1783bf678a9b36b483",
+      "published_at": "2026-12-08T11:45:33.222Z",
+      "verified_at": "2026-12-11T20:36:26.873714Z",
+      "text_sha256": "27cb7bc298c0f690d27b2fa918137e2a162f7d48860270e8b98d921ad9d57c78",
+      "summary": "Keep 100 shares per written call throughout. Favor a sustained sideways range, high but easing implied volatility and VIX above 20. Assignment can force sale at the strike.",
+      "facts": {
+        "strategy": "covered_call",
+        "direction": "sideways_income",
+        "vix": {
+          "operator": ">",
+          "value": 20
+        },
+        "patterns": [
+          "high_level_consolidation",
+          "low_level_consolidation"
+        ],
+        "implied_volatility_preference": "high_and_turning_down",
+        "premium": "receive",
+        "uncovered_calls_allowed": false,
+        "continuous_shares_per_contract": 100
+      },
+      "locators": [
+        {
+          "kind": "veto",
+          "section": "Reprint ¶5–6, ¶13, ¶26",
+          "summary": "Exclude uncovered sales. Already own and maintain 100 shares per open contract through expiry."
+        },
+        {
+          "kind": "preference",
+          "section": "Reprint ¶8, ¶12–16",
+          "summary": "Seek premium income on sustained narrow sideways movement at either high or low levels. Favor high implied volatility beginning to fall and VIX > 20."
+        },
+        {
+          "kind": "mechanics",
+          "section": "Reprint ¶10, ¶14, ¶17",
+          "summary": "Receive premium for granting a right to buy the shares at strike before expiry. If assigned, surrender the shares and further upside. If unexercised at expiry, retain shares and premium. Longer terms are associated with more premium."
+        },
+        {
+          "kind": "illustration",
+          "section": "Reprint ¶17–21, ¶25–32",
+          "summary": "Consider breakout and earnings risk. Selecting expiry ahead of earnings and reviewing strikes either side of spot are discretionary. The call buyer breaks even at expiry at strike plus premium before fees. That level does not determine assignment."
+        },
+        {
+          "kind": "context",
+          "section": "Retrospective ¶33–37",
+          "summary": "The income approach depends on a sideways outlook. The commentary defers its use without a calendar trigger."
+        }
+      ],
+      "missing": [
+        "Range width, duration and level, implied volatility series and reversal test, VIX timing and catalyst veto.",
+        "Acceptable sale price, strike and expiry selection, minimum credit and how many shares to encumber.",
+        "When to repurchase, roll or accept assignment and how to handle a drop in the shares."
+      ]
+    }
+  ],
+  "cross_checks": [
+    {
+      "id": "P033A",
+      "version": "original",
+      "url": "https://www.blossomsocial.com/posts/POST-1721321534223-DSSEXaJ5_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "f7eabbb869db85004fc071304d6372d282636d7b5c232cdaab4e75b89d6e0f44",
+      "published_at": "2024-07-18T16:52:14.223Z",
+      "verified_at": "2026-12-11T20:37:00.592552Z",
+      "text_sha256": "377f7a2dc62fcdc5258fa586029eb2ee4ab6712e2e3963fac3fe67b62c9262b6",
+      "locators": [
+        {
+          "section": "¶2–4, ¶15, ¶17–18",
+          "summary": "The separately numbered continuation corroborates the longer term, inclusion of fees, paper practice and exercise discussion in the later call lesson."
+        }
+      ]
+    },
+    {
+      "id": "P035",
+      "version": "original",
+      "url": "https://www.blossomsocial.com/posts/POST-1721484653897-F4YGy087_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "24c23a68fa667b4cd832ce40f92e83900a9e8fbc8c0d61a2fea881cfeb687d22",
+      "published_at": "2024-07-20T14:10:53.897Z",
+      "verified_at": "2026-12-11T20:37:02.306542Z",
+      "text_sha256": "5daf82f0afca8712900ac0854ddce8003519a82e7ad82f7fc1b40e2f6e611a65",
+      "locators": [
+        {
+          "section": "¶6–8, ¶11–15, ¶24",
+          "summary": "The original confirms the obligation, preferred underlying and volatility context, and paper practice. The later publication also specifies the cash requirement."
+        }
+      ]
+    }
+  ]
+}
