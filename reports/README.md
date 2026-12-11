@@ -1,0 +1,26 @@
+# Research verification
+
+The December 11, 2026 commissioning brief freezes the inputs at 01:45 Eastern, before the scheduled 08:45 cutoff. The local UTF-8 file is `var/briefs/commissioning-2026-12-11.txt`. The 09:00 delivery and its receipt belong to the desktop program.
+
+| Coverage in the commissioning capture | Result |
+| --- | ---: |
+| US venue directories / listing records | 5 / 6,732 |
+| Canadian venue directories / listing records | 4 / 3,531 |
+| Prior-session closes, US / Canada | 1 / 857 |
+| Verified common equities with sufficient split-consistent history, US / Canada | 1 / 0 |
+| Live SEC filing facts | 0 |
+| Completed paper trading sessions / target | 0 / 20 |
+
+Of the 857 Canadian records, 355 are CSE-listed issues and 502 are listed elsewhere and traded on the CSE. Each sampled close identifies its trading venue. The reported Wilder value uses 71 US daily closes. Initial entries and additions are in calibration. Holding-period returns are unavailable. The fictional replay cases contribute zero paper sessions.
+
+The original market capture is local under `var/market`. Its compressed SHA-256 is `d50beaeea74e2d05dd60fd744d248ee5aefd1b09773760b48e547cc336148c5a`. The ignored `var/filings` archive records the SEC HTTP 403 responses. With both archives, the following command reproduces the brief. Its SHA-256 is `093e88e1ae9438cca2b3bbf9afd33b3e39c2b15ef37f826c0c274972e0782d53`.
+
+```sh
+NORTHLINE_OPEN_MARKETS=US,Canada .venv/bin/python -m northline.scan \
+  --as-of 2026-12-11T01:45:00-05:00 --output var/commissioning-replay.txt
+shasum -a 256 var/commissioning-replay.txt
+```
+
+The 114-entry reading inventory has 12 independently verified public originals. All 109 distinct populated short links redirected to an app-store listing on the desktop check. The source audit records the missing items, duplicate links and confirmed public versions. [Source audit](../docs/source-index.md)
+
+The desktop lead can track the modified indicator, first-entry prerequisites, company-screen comparisons and exit questions in the private issue. [Strategy decisions](https://github.com/aydanwang/northline-research/issues/1)

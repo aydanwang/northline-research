@@ -1,0 +1,131 @@
+{
+  "kind": "synthetic_eligibility_fixture_v1",
+  "cases": [
+    {
+      "listing_id": "FICT-01",
+      "symbol": "EXAMPLE-A",
+      "name": "Fixture One",
+      "known_at": "2026-12-01T14:00:00Z",
+      "action": "entry"
+    },
+    {
+      "listing_id": "FICT-01",
+      "symbol": "EXAMPLE-A",
+      "name": "Fixture One",
+      "known_at": "2026-12-01T14:00:00Z",
+      "action": "add"
+    },
+    {
+      "listing_id": "FICT-02",
+      "symbol": "EXAMPLE-B",
+      "name": "Fixture Two",
+      "known_at": "2026-12-01T14:00:00Z",
+      "action": "entry"
+    }
+  ],
+  "evidence": [
+    {
+      "listing_id": "FICT-01",
+      "check": "earnings_review",
+      "origin": "fixture-filing",
+      "locator": "FICT-01/Q3/v1/earnings",
+      "period_end": "2026-09-30T23:59:59Z",
+      "released_at": "2026-11-23T11:30:00Z",
+      "recorded_at": "2026-11-23T11:35:00Z",
+      "expires_at": "2026-12-31T00:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-01",
+      "check": "cash_flow_review",
+      "origin": "fixture-filing",
+      "locator": "FICT-01/Q3/v1/cash-flow",
+      "period_end": "2026-09-30T23:59:59Z",
+      "released_at": "2026-11-23T11:30:00Z",
+      "recorded_at": "2026-11-23T11:35:00Z",
+      "expires_at": "2026-12-31T00:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-01",
+      "check": "entry_review",
+      "origin": "fixture-entry-assessment",
+      "locator": "FICT-01/entry/01",
+      "period_end": "2026-12-08T20:00:00Z",
+      "released_at": "2026-12-08T20:10:00Z",
+      "recorded_at": "2026-12-08T20:15:00Z",
+      "expires_at": "2026-12-11T21:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-01",
+      "check": "chart_exercise",
+      "origin": "fixture-chart",
+      "locator": "FICT-01/daily/09",
+      "previous_period_end": "2026-12-08T21:00:00Z",
+      "period_end": "2026-12-09T21:00:00Z",
+      "released_at": "2026-12-09T21:15:00Z",
+      "recorded_at": "2026-12-09T21:16:00Z",
+      "expires_at": "2026-12-10T21:00:00Z",
+      "previous_rsi": 28,
+      "current_rsi": 31
+    },
+    {
+      "listing_id": "FICT-02",
+      "check": "earnings_review",
+      "origin": "fixture-filing",
+      "locator": "FICT-02/Q3/v1/earnings",
+      "period_end": "2026-09-30T23:59:59Z",
+      "released_at": "2026-11-23T11:30:00Z",
+      "recorded_at": "2026-11-23T11:35:00Z",
+      "expires_at": "2026-12-31T00:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-02",
+      "check": "cash_flow_review",
+      "origin": "fixture-filing",
+      "locator": "FICT-02/Q3/v1/cash-flow",
+      "period_end": "2026-09-30T23:59:59Z",
+      "released_at": "2026-11-23T11:30:00Z",
+      "recorded_at": "2026-11-23T11:35:00Z",
+      "expires_at": "2026-12-31T00:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-02",
+      "check": "entry_review",
+      "origin": "fixture-entry-assessment",
+      "locator": "FICT-02/entry/01",
+      "period_end": "2026-12-08T20:00:00Z",
+      "released_at": "2026-12-08T20:10:00Z",
+      "recorded_at": "2026-12-08T20:15:00Z",
+      "expires_at": "2026-12-11T21:00:00Z",
+      "finding": "support"
+    },
+    {
+      "listing_id": "FICT-02",
+      "check": "chart_exercise",
+      "origin": "fixture-chart",
+      "locator": "FICT-02/daily/09",
+      "previous_period_end": "2026-12-08T21:00:00Z",
+      "period_end": "2026-12-09T21:00:00Z",
+      "released_at": "2026-12-09T21:15:00Z",
+      "recorded_at": "2026-12-09T21:16:00Z",
+      "expires_at": "2026-12-10T21:00:00Z",
+      "previous_rsi": 31,
+      "current_rsi": 28
+    },
+    {
+      "listing_id": "FICT-01",
+      "check": "earnings_review",
+      "origin": "fixture-filing",
+      "locator": "FICT-01/Q3/v2/earnings",
+      "period_end": "2026-09-30T23:59:59Z",
+      "released_at": "2026-12-10T13:56:00Z",
+      "recorded_at": "2026-12-10T13:58:00Z",
+      "expires_at": "2026-12-31T00:00:00Z",
+      "finding": "oppose"
+    }
+  ]
+}

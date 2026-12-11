@@ -1,0 +1,85 @@
+{
+  "sources": [
+    {
+      "id": "accumulation-timing",
+      "url": "https://www.blossomsocial.com/posts/POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
+      "canonical_url": "https://www.blossomsocial.com/posts/KTS-9-RE-POST-Relative-Strength-Index__POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
+      "original_date_as_reported": "2024-03-29",
+      "commentary_date_as_reported": "2026-09-22",
+      "published_at": "2026-09-22T12:11:10.198Z",
+      "verified_at": "2026-12-11T06:21:49.613934Z",
+      "text_sha256": "d9d576d73a5da06a472d4c1c43fb68bbc4337a9b3c77c8616ad68cc2da957c0c",
+      "locators": [
+        {
+          "section": "Reprinted lesson, RSI scale and chart exercise, paragraphs 5 and 7",
+          "summary": "RSI is a unitless 0–100 indicator. The example times a purchase when RSI rises out of the region below 30. The opposite example times a sale on the way down through 70."
+        },
+        {
+          "section": "September retrospective, paragraphs 13 and 17–18",
+          "summary": "The author uses a modified RSI for accumulation and emphasizes the direction of the crossing. The modification, chart interval, and separate prerequisites for first purchases and additions are unspecified."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Does the upward RSI crossing apply to opening a position, adding to one under an existing thesis, or both with different prerequisites?",
+          "impact": "The two actions need separate rules before either can qualify."
+        },
+        {
+          "question": "Which chart interval, price series, lookback and modification define the accumulation RSI? Should a touch at 30 count, and how long after a confirmed crossing can it be used?",
+          "impact": "These choices can change the crossing or make a signal from an earlier bar expire."
+        },
+        {
+          "question": "For a long-equity position, what exit and holding period should paper tracking use? Is the downward crossing through 70 an exit, a review point, or outside this setup?",
+          "impact": "An illustration of sell timing does not establish a complete exit policy or return horizon."
+        }
+      ]
+    },
+    {
+      "id": "company-screen",
+      "url": "https://www.blossomsocial.com/posts/POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
+      "canonical_url": "https://www.blossomsocial.com/posts/RE-POST-KTS-30-Leaps-Into-Options__POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
+      "original_date_as_reported": "2024-07-04",
+      "commentary_date_as_reported": "2026-11-04",
+      "published_at": "2026-11-23T20:46:55.462Z",
+      "verified_at": "2026-12-11T06:21:49.594281Z",
+      "text_sha256": "b232cdfcf0be7b26ffc3fbcc706c73bb7e3cb6423419ab8593635f8c35a9aa2d",
+      "locators": [
+        {
+          "section": "Reprinted lesson, opening recap, paragraph 17",
+          "summary": "The author describes checking whether earnings and free cash flow are increasing, referring to lessons 17 and 28 for the fundamental screen. Other lessons cover money flows and technical timing. This options introduction provides context for company research, with no complete long-equity acceptance test."
+        }
+      ],
+      "questions": [
+        {
+          "question": "Which earnings and free cash flow measures should we compare, in what units and currency, and over which periods? Should the screen compare year-over-year quarters, trailing years, or another period?",
+          "impact": "Metric choice, currency changes, seasonal variation and restatements can reverse the direction of the comparison."
+        },
+        {
+          "question": "Which company checks are mandatory, which exceptions or vetoes apply, and does valuation require a separate test or documented judgment?",
+          "impact": "The recap identifies areas to investigate without establishing a passing company screen."
+        }
+      ]
+    },
+    {
+      "id": "business-and-trend-context",
+      "url": "https://www.blossomsocial.com/posts/POST-1796837204611-YagVHTFU_qoQV3QbaHcPIAvML",
+      "canonical_url": "https://www.blossomsocial.com/posts/RE-POST-KTS37-Step-Back-to-See-Long-Term-Trend__POST-1796837204611-YagVHTFU_qoQV3QbaHcPIAvML",
+      "original_date_as_reported": "2024-08-05",
+      "commentary_date_as_reported": "2026-12-09",
+      "published_at": "2026-12-09T17:26:44.611Z",
+      "verified_at": "2026-12-11T06:30:19.940706Z",
+      "text_sha256": "32c4e2bad64497f535c446780b9e67d9a6b613afb2358ef87a20595ab3fc0368",
+      "locators": [
+        {
+          "section": "P037 reprinted lesson, opening recap, paragraph 3",
+          "summary": "The author points to P017 for fundamental analysis to identify candidates and to P028 for tracking the underlying businesses."
+        },
+        {
+          "section": "P037 reprinted lesson, trendline and chart exercise, paragraphs 8–11 and 15",
+          "summary": "The author recommends a 200-day double exponential moving average to assess the direction of the longer-term price trend. Bollinger bands add context about where the price sits within its range."
+        }
+      ],
+      "questions": []
+    }
+  ]
+}
