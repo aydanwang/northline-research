@@ -1,0 +1,3 @@
+# Northline Research
+
+Use the build brief in BUILD-PROMPT.md. Work in the registered local Orca project. One coordinator owns integration. Assign disjoint tasks to workers and use an independent reviewer. Store credentials outside Git. Keep the research brand, strategy identifiers, reports, commit messages, and issue titles neutral. Retain truthful attribution in the original material behind neutral source links. Limit the repo to original summaries of publicly available material. The owner authorizes private GitHub development, free data, a self-addressed daily email and paper tracking. Treat any brokerage integration, spending or audience expansion as outside scope.
