@@ -1,0 +1,13 @@
+{
+  "standard_rsi14": {
+    "status": "approved",
+    "provenance": "Explicit owner decision in project chat",
+    "effective_at": "2026-12-11T06:33:04+00:00",
+    "display_label": "Paper observation | Standard 14-day RSI (Wilder)",
+    "purpose": "Descriptive paper research only",
+    "affects_buy_eligibility": false,
+    "input": "Consecutive completed daily closes on a consistent split basis, same exchange and currency, at least 15 prices",
+    "missing_data": "Report unavailable",
+    "source_specific_indicator": "Unresolved"
+  }
+}
