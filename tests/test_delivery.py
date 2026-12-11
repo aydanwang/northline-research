@@ -106,3 +106,8 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(morning.deliver(self.day, ["US"], self.account, lambda: morning.times(self.day)[2], gateway),
                          "delivery reconciled")
         self.assertEqual(actions, ["search"])
+
+    def test_missing_observation_is_labeled_after_owner_decision(self):
+        report = morning.body_at_delivery(date(2026, 12, 14), ["US"])
+        self.assertIn("Paper observation | Standard 14-day RSI", report)
+        self.assertNotIn("14-day RSI", morning.body_at_delivery(date(2026, 12, 10), ["US"]))

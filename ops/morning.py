@@ -89,10 +89,20 @@ def prepare(day, markets):
 
 def body_at_delivery(day, markets):
     prefix = STATE / day.isoformat()
+    body = unavailable(day, markets, "A completed scan was unavailable at delivery time.")
     for file in ("ready.txt", "status.txt"):
         if (prefix / file).is_file():
-            return (prefix / file).read_text(encoding="utf-8")
-    return unavailable(day, markets, "A completed scan was unavailable at delivery time.")
+            body = (prefix / file).read_text(encoding="utf-8")
+            break
+    # Archived reports before the operator decision retain their original policy.
+    policy_path = ROOT / "paper" / "guidelines.json"
+    policy = json.loads(policy_path.read_text())["standard_rsi14"]
+    cutoff = times(day)[0]
+    if (policy["status"] == "approved" and datetime.fromisoformat(policy["effective_at"]) <= cutoff
+            and not re.search(r"(?i)14[- ](?:day|period|session).*?RSI|RSI.{0,35}14[- ](?:day|period|session)", body)):
+        body += ("\n" + policy["display_label"] + "\n"
+                 "No verified value was supplied for this brief. This observation carries no weight in buy eligibility.\n")
+    return body
 
 
 def orca(args):
