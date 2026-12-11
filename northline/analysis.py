@@ -177,6 +177,8 @@ def analysis_lines(as_of, market, strategy, filings, sessions, countries, archiv
             lines.append("Local AI reading pointers: " + ", ".join(pointers) + ".")
         else:
             lines.append("Local AI returned no applicable reading pointer.")
+    if "NetCashProvidedByUsedInOperatingActivities" in packet["concepts"].values():
+        lines.append("Operating cash flow alone leaves free cash flow undetermined.")
     lines.append("One annual observation cannot establish a trend or confirm a setup. "
                  "Entry and add decisions remain in calibration.")
     return lines

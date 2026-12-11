@@ -86,4 +86,12 @@ def run_pilot(archive: Path) -> dict:
     if receipt["verified_at"] and receipt["status"] != "late":
         from northline.analysis import annotate_capture
         receipt["evidence_analysis"] = annotate_capture(finished, snapshot, sessions, archive, cutoff)
+        completed = now()
+        receipt["completed_at"] = completed.isoformat()
+        if completed >= cutoff:
+            receipt["status"] = "late"
+            receipt["gaps"].append("Market verification was timely. The optional evidence stage finished at or after the cutoff.")
+        elif completed < finished:
+            receipt["status"] = "incomplete"
+            receipt["gaps"].append("Clock moved backward after market verification.")
     return receipt
