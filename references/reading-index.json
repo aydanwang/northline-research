@@ -1,0 +1,582 @@
+{
+  "description": "Reading inventory. Index labels describe topics. Rule activation requires verification against the original teaching.",
+  "entries": [
+    {
+      "id": "P001",
+      "topic": "Inflation",
+      "locator": "https://link.blossomsocial.com/7uYa/vh9wd268"
+    },
+    {
+      "id": "P002",
+      "topic": "Follow the Sector",
+      "locator": "https://link.blossomsocial.com/7uYa/wnzx6agj"
+    },
+    {
+      "id": "P003",
+      "topic": "Don’t Label Yourself",
+      "locator": "https://link.blossomsocial.com/7uYa/ootawqo2"
+    },
+    {
+      "id": "P004",
+      "topic": "DRIP",
+      "locator": "https://link.blossomsocial.com/7uYa/nbz2hvtv"
+    },
+    {
+      "id": "P005",
+      "topic": "Stock Tips",
+      "locator": "https://link.blossomsocial.com/7uYa/v2we1jrq"
+    },
+    {
+      "id": "P006",
+      "topic": "Stocks not Indicies",
+      "locator": "https://link.blossomsocial.com/7uYa/g1ekrk8n"
+    },
+    {
+      "id": "P007",
+      "topic": "Use BOTH (Technical and Fundamental)",
+      "locator": "https://link.blossomsocial.com/7uYa/g1ekrk8n"
+    },
+    {
+      "id": "P008",
+      "topic": "Value or Growth?",
+      "locator": "https://link.blossomsocial.com/7uYa/axcszl9w"
+    },
+    {
+      "id": "P009",
+      "topic": "RSI (Relative Strength Index)",
+      "locator": "https://link.blossomsocial.com/7uYa/bxj2s8y9"
+    },
+    {
+      "id": "P010",
+      "topic": "TIME",
+      "locator": "https://link.blossomsocial.com/7uYa/yviskch1"
+    },
+    {
+      "id": "P010A",
+      "topic": "TIME cont.",
+      "locator": "https://link.blossomsocial.com/7uYa/avr3mn38"
+    },
+    {
+      "id": "P011",
+      "topic": "Insiders vs. Investors",
+      "locator": "https://link.blossomsocial.com/7uYa/mnte32ca"
+    },
+    {
+      "id": "P012",
+      "topic": "INSIDER Tricks",
+      "locator": "https://link.blossomsocial.com/7uYa/hl8buby9"
+    },
+    {
+      "id": "P013",
+      "topic": "Macroeconomic Tool",
+      "locator": "https://link.blossomsocial.com/7uYa/bzyvl5fd"
+    },
+    {
+      "id": "P014",
+      "topic": "INSIDERS Among Us",
+      "locator": "https://link.blossomsocial.com/7uYa/u00h5dkt"
+    },
+    {
+      "id": "P015",
+      "topic": "The 20-Year Chart",
+      "locator": "https://link.blossomsocial.com/7uYa/ietew4lb"
+    },
+    {
+      "id": "P016",
+      "topic": "Expand Your Tickers",
+      "locator": "https://link.blossomsocial.com/7uYa/4vyvauwe"
+    },
+    {
+      "id": "P017",
+      "topic": "Fundamental Analysis",
+      "locator": "https://link.blossomsocial.com/7uYa/1qron5os"
+    },
+    {
+      "id": "P018",
+      "topic": "Tech Transition",
+      "locator": "https://link.blossomsocial.com/7uYa/div56e2r"
+    },
+    {
+      "id": "P019",
+      "topic": "INSIDER Trading Ideas",
+      "locator": "https://link.blossomsocial.com/7uYa/xgvbyez3"
+    },
+    {
+      "id": "P020",
+      "topic": "INSIDER Whales",
+      "locator": "https://link.blossomsocial.com/7uYa/ydo7zic1"
+    },
+    {
+      "id": "P021",
+      "topic": "Wall Street Price Levels",
+      "locator": "https://link.blossomsocial.com/7uYa/4xtpn4e9"
+    },
+    {
+      "id": "P022",
+      "topic": "Charts Map the Future",
+      "locator": "https://link.blossomsocial.com/7uYa/ki73g68a"
+    },
+    {
+      "id": "P023",
+      "topic": "Switchback Mountain",
+      "locator": "https://link.blossomsocial.com/7uYa/ms8q1srb"
+    },
+    {
+      "id": "P024",
+      "topic": "Closing Time",
+      "locator": "https://link.blossomsocial.com/7uYa/832zy332"
+    },
+    {
+      "id": "P025",
+      "topic": "It’s the Money Flow",
+      "locator": "https://link.blossomsocial.com/7uYa/kdnnn1bi"
+    },
+    {
+      "id": "P026",
+      "topic": "MLBaseball Portfolio",
+      "locator": "https://link.blossomsocial.com/7uYa/n8efikoz"
+    },
+    {
+      "id": "P027",
+      "topic": "David Vs. Goliath",
+      "locator": "https://link.blossomsocial.com/7uYa/5psptopy"
+    },
+    {
+      "id": "P028",
+      "topic": "The Ultimate Clues",
+      "locator": "https://link.blossomsocial.com/7uYa/cbzfi8ju"
+    },
+    {
+      "id": "P029",
+      "topic": "Power of Patterns",
+      "locator": "https://link.blossomsocial.com/7uYa/n9js805c"
+    },
+    {
+      "id": "P030",
+      "topic": "LEAP(S) into Options",
+      "locator": "https://link.blossomsocial.com/7uYa/pturuh33"
+    },
+    {
+      "id": "P031",
+      "topic": "Option Ground Rules",
+      "locator": "https://link.blossomsocial.com/7uYa/v10khz93"
+    },
+    {
+      "id": "P032",
+      "topic": "Anatomy of an Option",
+      "locator": "https://link.blossomsocial.com/7uYa/owyjphpe"
+    },
+    {
+      "id": "P033",
+      "topic": "Buying Call Options",
+      "locator": "https://link.blossomsocial.com/7uYa/jzno1c0c"
+    },
+    {
+      "id": "P033A",
+      "topic": "BUYING CALLS",
+      "locator": "https://link.blossomsocial.com/7uYa/04oikgvb"
+    },
+    {
+      "id": "P034",
+      "topic": "Buying Put Options",
+      "locator": "https://link.blossomsocial.com/7uYa/j4uuw9ta"
+    },
+    {
+      "id": "P034A",
+      "topic": "BUYING PUTS",
+      "locator": "https://link.blossomsocial.com/7uYa/f7rqhk5k"
+    },
+    {
+      "id": "P035",
+      "topic": "Selling Put Options",
+      "locator": "https://link.blossomsocial.com/7uYa/op1rcso3"
+    },
+    {
+      "id": "P035A",
+      "topic": "SELLING PUTS",
+      "locator": "https://link.blossomsocial.com/7uYa/6njo3a2r"
+    },
+    {
+      "id": "P036",
+      "topic": "Selling Call Options",
+      "locator": "https://link.blossomsocial.com/7uYa/my9o7tpz"
+    },
+    {
+      "id": "P036A",
+      "topic": "SELL COVERED CALLS",
+      "locator": "https://link.blossomsocial.com/7uYa/4yosjiex"
+    },
+    {
+      "id": "P037",
+      "topic": "Step Back, LT Trend",
+      "locator": "https://link.blossomsocial.com/7uYa/m5i27td9"
+    },
+    {
+      "id": "P038",
+      "topic": "TIME the Cycle pt.1",
+      "locator": "https://link.blossomsocial.com/7uYa/sp8epyit"
+    },
+    {
+      "id": "P039",
+      "topic": "TIME the Cycle pt. 2",
+      "locator": "https://link.blossomsocial.com/7uYa/r9jd1ek2"
+    },
+    {
+      "id": "P040",
+      "topic": "TIME the Cycle pt. 3",
+      "locator": "https://link.blossomsocial.com/7uYa/gnp3vemq"
+    },
+    {
+      "id": "P041",
+      "topic": "Funny Math TIME",
+      "locator": "https://link.blossomsocial.com/7uYa/mc9zj1xh"
+    },
+    {
+      "id": "P042",
+      "topic": "Warrant for Arrest",
+      "locator": "https://link.blossomsocial.com/7uYa/zrye25ft"
+    },
+    {
+      "id": "P043",
+      "topic": "Inflection Points",
+      "locator": "https://link.blossomsocial.com/7uYa/naunmpkg"
+    },
+    {
+      "id": "P043A",
+      "topic": "Inflection Points pt. 2",
+      "locator": "https://link.blossomsocial.com/7uYa/60tv7a89"
+    },
+    {
+      "id": "P044",
+      "topic": "Check In With Cycle",
+      "locator": "https://link.blossomsocial.com/7uYa/7m3svjgf"
+    },
+    {
+      "id": "P045",
+      "topic": "SMILE to Get Rich",
+      "locator": "https://link.blossomsocial.com/7uYa/qeheemtk"
+    },
+    {
+      "id": "P046",
+      "topic": "The Pyramid Scheme",
+      "locator": "https://link.blossomsocial.com/7uYa/e6xzll0o"
+    },
+    {
+      "id": "P047",
+      "topic": "Climbing to the Top",
+      "locator": "https://link.blossomsocial.com/7uYa/odn3hdqf"
+    },
+    {
+      "id": "P048",
+      "topic": "The Coiled Spring",
+      "locator": "https://link.blossomsocial.com/7uYa/p08y4hs9"
+    },
+    {
+      "id": "P049",
+      "topic": "Reversal Indicator",
+      "locator": "https://link.blossomsocial.com/7uYa/jkrg950b"
+    },
+    {
+      "id": "P050",
+      "topic": "Rel Strength vs SPY",
+      "locator": "https://link.blossomsocial.com/7uYa/i3f9rrgz"
+    },
+    {
+      "id": "P051",
+      "topic": "Everywhere Signs",
+      "locator": "https://link.blossomsocial.com/7uYa/g2xsw2fj"
+    },
+    {
+      "id": "P052",
+      "topic": "Do U Hear What I Hear",
+      "locator": "https://link.blossomsocial.com/7uYa/e0ksdf0m"
+    },
+    {
+      "id": "P053",
+      "topic": "UOA",
+      "locator": "https://link.blossomsocial.com/7uYa/a64cy6st"
+    },
+    {
+      "id": "P054",
+      "topic": "Buy & Sold",
+      "locator": "https://link.blossomsocial.com/7uYa/ftxy6kk5"
+    },
+    {
+      "id": "P055",
+      "topic": "The Mental Edge",
+      "locator": "https://link.blossomsocial.com/7uYa/d494xcj4"
+    },
+    {
+      "id": "P056",
+      "topic": "50 Ways to Leave Your Lover",
+      "locator": "https://link.blossomsocial.com/7uYa/tbh8j2db"
+    },
+    {
+      "id": "P057",
+      "topic": "Sector Rotation Sell",
+      "locator": "https://link.blossomsocial.com/7uYa/j391w5hy"
+    },
+    {
+      "id": "P058",
+      "topic": "Smart Money Selling",
+      "locator": "https://link.blossomsocial.com/7uYa/vg3yr73a"
+    },
+    {
+      "id": "P059",
+      "topic": "RSI Selling",
+      "locator": "https://link.blossomsocial.com/7uYa/8vbf6rea"
+    },
+    {
+      "id": "P060",
+      "topic": "TAM Selling",
+      "locator": "https://link.blossomsocial.com/7uYa/thqcpw9x"
+    },
+    {
+      "id": "P061",
+      "topic": "15% Exit Selling",
+      "locator": "https://link.blossomsocial.com/7uYa/sit1gmy5"
+    },
+    {
+      "id": "P062",
+      "topic": "Learning the Future",
+      "locator": "https://link.blossomsocial.com/7uYa/xas3j336"
+    },
+    {
+      "id": "P063",
+      "topic": "Triple the S&P 500",
+      "locator": "https://link.blossomsocial.com/7uYa/cmko1gt9"
+    },
+    {
+      "id": "P064",
+      "topic": "THINK Black Swan",
+      "locator": "https://link.blossomsocial.com/7uYa/cmko1gt9"
+    },
+    {
+      "id": "P065",
+      "topic": "ROCKSOLID Foundation",
+      "locator": "https://link.blossomsocial.com/7uYa/r9ybwk9f"
+    },
+    {
+      "id": "P066",
+      "topic": "Compounding Rights",
+      "locator": "https://link.blossomsocial.com/7uYa/i4zw1yc5"
+    },
+    {
+      "id": "P067",
+      "topic": "Dividend Rights",
+      "locator": "https://link.blossomsocial.com/7uYa/bf40c2as"
+    },
+    {
+      "id": "P068",
+      "topic": "FRED",
+      "locator": "https://link.blossomsocial.com/7uYa/zytllkyx"
+    },
+    {
+      "id": "P069",
+      "topic": "TRUMP is a Victim",
+      "locator": "https://link.blossomsocial.com/7uYa/yyvkhzqb"
+    },
+    {
+      "id": "P070",
+      "topic": "Volume & OBV",
+      "locator": "https://link.blossomsocial.com/7uYa/k8dl27zo"
+    },
+    {
+      "id": "P071",
+      "topic": "CrossCurrent Stage",
+      "locator": "https://link.blossomsocial.com/7uYa/j5zdgk6z"
+    },
+    {
+      "id": "P071A",
+      "topic": "CrossCurrents pt. 2",
+      "locator": "https://link.blossomsocial.com/7uYa/a7329og6"
+    },
+    {
+      "id": "P072",
+      "topic": "The Report Card",
+      "locator": "https://link.blossomsocial.com/7uYa/g4j50yys"
+    },
+    {
+      "id": "P073",
+      "topic": "Diary of a Madman",
+      "locator": "https://link.blossomsocial.com/7uYa/l9yqouv4"
+    },
+    {
+      "id": "P074",
+      "topic": "It’s All Relative",
+      "locator": "https://link.blossomsocial.com/7uYa/qwhk3qs5"
+    },
+    {
+      "id": "P075A",
+      "topic": "Precision vs Accuracy",
+      "locator": "https://link.blossomsocial.com/7uYa/pgkyzegv"
+    },
+    {
+      "id": "P075B",
+      "topic": "Precision vs Accuracy pt. 2",
+      "locator": "https://link.blossomsocial.com/7uYa/wqkjyir7"
+    },
+    {
+      "id": "P075C",
+      "topic": "Precision vs Accuracy pt. 3",
+      "locator": "https://link.blossomsocial.com/7uYa/5fben6st"
+    },
+    {
+      "id": "P076A",
+      "topic": "Moving Off",
+      "locator": "https://link.blossomsocial.com/7uYa/sv49rerf"
+    },
+    {
+      "id": "P076B",
+      "topic": "Moving Off the Puck",
+      "locator": "https://link.blossomsocial.com/7uYa/2bu17aiu"
+    },
+    {
+      "id": "P077",
+      "topic": "Step Back 3-Pointer",
+      "locator": "https://link.blossomsocial.com/7uYa/8b6l32j6"
+    },
+    {
+      "id": "P078",
+      "topic": "TIME for Small Caps",
+      "locator": "https://link.blossomsocial.com/7uYa/px3cucqe"
+    },
+    {
+      "id": "P079",
+      "topic": "TIMING Confirmation",
+      "locator": "https://link.blossomsocial.com/7uYa/b9euqtep"
+    },
+    {
+      "id": "P080",
+      "topic": "4 Legs of the Chair",
+      "locator": "https://link.blossomsocial.com/7uYa/3vyv5xyo"
+    },
+    {
+      "id": "P081",
+      "topic": "As The World Turns",
+      "locator": "https://link.blossomsocial.com/7uYa/5ptp3ksc"
+    },
+    {
+      "id": "P082",
+      "topic": "TIME to Whale Watch",
+      "locator": "https://link.blossomsocial.com/7uYa/3kvuhdkr"
+    },
+    {
+      "id": "P083",
+      "topic": "The Waiting",
+      "locator": "https://link.blossomsocial.com/7uYa/egkgfh05"
+    },
+    {
+      "id": "P084A",
+      "topic": "The Observer",
+      "locator": "https://link.blossomsocial.com/7uYa/w6vggt9j"
+    },
+    {
+      "id": "P084B",
+      "topic": "The Observer pt. 2",
+      "locator": "https://link.blossomsocial.com/7uYa/02xd2mze"
+    },
+    {
+      "id": "P084C",
+      "topic": "The Observer pt. 3",
+      "locator": "https://link.blossomsocial.com/7uYa/24yawbrm"
+    },
+    {
+      "id": "P085",
+      "topic": "Ahead of Wolfpack",
+      "locator": "https://link.blossomsocial.com/7uYa/2afyf36o"
+    },
+    {
+      "id": "P086",
+      "topic": "The Naturalist",
+      "locator": "https://link.blossomsocial.com/7uYa/0i63dkmq"
+    },
+    {
+      "id": "P087",
+      "topic": "Bubble Mechanics",
+      "locator": "https://link.blossomsocial.com/7uYa/q6ntecgs"
+    },
+    {
+      "id": "P088",
+      "topic": "Chronological Indifference",
+      "locator": "https://link.blossomsocial.com/7uYa/gp6xqa6b"
+    },
+    {
+      "id": "P089",
+      "topic": "Cycle RoadMap",
+      "locator": "https://link.blossomsocial.com/7uYa/fws694wp"
+    },
+    {
+      "id": "P090",
+      "topic": "Steadfast Discernment",
+      "locator": "https://link.blossomsocial.com/7uYa/yzi8tu57"
+    },
+    {
+      "id": "E001",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/5know5kb"
+    },
+    {
+      "id": "E002",
+      "topic": null,
+      "locator": null
+    },
+    {
+      "id": "E003",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/7m3svjgf"
+    },
+    {
+      "id": "E004",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/41vxcm32"
+    },
+    {
+      "id": "E004A",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/5qttlroa"
+    },
+    {
+      "id": "E005",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/hy17psk9"
+    },
+    {
+      "id": "E006",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/9o8k3y5u"
+    },
+    {
+      "id": "E007",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/oyr191v7"
+    },
+    {
+      "id": "E008",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/xffiz6es"
+    },
+    {
+      "id": "E009",
+      "topic": null,
+      "locator": null
+    },
+    {
+      "id": "E010",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/ijftmyo3"
+    },
+    {
+      "id": "E011",
+      "topic": null,
+      "locator": "https://link.blossomsocial.com/7uYa/tsm1puvl"
+    }
+  ],
+  "verified_public_pages": {
+    "P009": "https://www.blossomsocial.com/posts/POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
+    "P020": "https://www.blossomsocial.com/posts/POST-1792243372051-R8XV3fR6_qoQV3QbaHcPIAvML",
+    "P030": "https://www.blossomsocial.com/posts/POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
+    "P048": "https://www.blossomsocial.com/posts/POST-1731843982606-IqpLdRcE_qoQV3QbaHcPIAvML",
+    "E011": "https://www.blossomsocial.com/posts/POST-1750164212244-g8LV1de6_qoQV3QbaHcPIAvML"
+  }
+}
