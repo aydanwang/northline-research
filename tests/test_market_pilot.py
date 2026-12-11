@@ -36,7 +36,8 @@ class PilotTests(unittest.TestCase):
         with (patch.object(providers, "download", side_effect=download) as fetch,
               patch.object(providers, "now", return_value=stamp),
               patch("northline.market.now", side_effect=archive_clock or (lambda: written)),
-              patch("northline.market.pilot.now", side_effect=[start, written, finished, completed or finished]),
+              patch("northline.market.pilot.now", side_effect=[start, written, finished,
+                                                            completed or finished, completed or finished]),
               redirect_stdout(io.StringIO()) as stdout):
             code = main(["pilot", "--archive", str(self.archive)])
         return code, json.loads(stdout.getvalue()), fetch.call_count
@@ -71,6 +72,9 @@ class PilotTests(unittest.TestCase):
             code, receipt, _ = self.attempt(stamp=MORNING + TICK)
             self.assertEqual((0, "unavailable"), (code, receipt["vix"]))
             code, receipt, _ = self.attempt(stamp=MORNING + 2 * TICK, finished=CUTOFF - TICK)
+            self.assertEqual((0, "deadline"), (code, receipt["vix"]))
+            # Market verification left ample time, but optional analysis used it.
+            code, receipt, _ = self.attempt(stamp=MORNING + 3 * TICK, completed=CUTOFF - timedelta(seconds=5))
             self.assertEqual((0, "deadline"), (code, receipt["vix"]))
             self.assertEqual(2, fetch.call_count)
 

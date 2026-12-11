@@ -6,7 +6,12 @@ const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[c]);
 const money = n => Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 4});
-const dollars = n => Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const closePrice = n => Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function currencySign(currency) {
+  if (!/^[A-Z]{3}$/.test(currency)) return "";
+  return new Intl.NumberFormat("en-US", {style:"currency", currency, currencyDisplay:"narrowSymbol"})
+    .formatToParts(0).find(part=>part.type==="currency").value;
+}
 const count = n => Number(n).toLocaleString("en-US");
 const date = (iso, year = false) => new Date(iso.slice(0,10) + "T12:00:00Z").toLocaleDateString(
   "en-US", {timeZone: "UTC", month: "short", day: "numeric", year: year ? "numeric" : undefined}
@@ -104,17 +109,13 @@ function series() {
   return chart?.history.slice(-(periods[range] || chart.history.length)) ?? [];
 }
 
-function logo(symbol, name) {
-  if (name === "Apple Inc.") return `<span class="asset-logo apple">${icon("apple-logo")}</span>`;
-  return `<span class="asset-logo">${escapeHTML(symbol[0])}</span>`;
-}
-
 function chartCard() {
   const chart = data.charts[selectedChart];
   if (!chart) return `<h2>Price history</h2><div class="empty">${icon("chart-line")}
     <h3>Daily history unavailable</h3><p>No verified series for this scope and cutoff.</p>
     <a href="#markets" class="btn">Browse markets</a></div>`;
   const bars = series();
+  const sign = currencySign(chart.currency);
   const last = bars.at(-1);
   const change = last[1] - bars[0][1];
   const plus = change >= 0;
@@ -122,23 +123,23 @@ function chartCard() {
   const chartName = `${escapeHTML(chart.name)} ${escapeHTML(chart.symbol)}`;
   return `<div class="row">
     <button class="company" data-act="chart-asset" aria-label="View ${chartName} details">
-      ${logo(chart.symbol, chart.name)}
+      <span class="asset-logo" aria-hidden="true">${escapeHTML(chart.symbol[0])}</span>
       <span><strong>${escapeHTML(chart.name)}</strong>
         <small>${escapeHTML(chart.symbol)} <b>·</b> ${escapeHTML(chart.mic === "XNAS" ? "Nasdaq" : chart.mic)}</small></span>
       ${icon("caret-down")}</button>
     <div class="segment" aria-label="Chart period">${["1W","1M","3M","All"].map(label =>
       `<button data-act="range" data-value="${label}" aria-pressed="${range === label}">${label}</button>`).join("")}
     </div></div>
-    <div class="price-row"><strong>$${dollars(last[1])}</strong> <span>${escapeHTML(chart.currency)}</span>
+    <div class="price-row"><strong>${sign}${closePrice(last[1])}</strong> <span>${escapeHTML(chart.currency)}</span>
       <span class="movement ${plus ? "" : "down"}">${icon(plus ? "arrow-up-right":"arrow-down-right")}
-      ${plus ? "+" : "−"}${dollars(Math.abs(change))} (${Math.abs(change / bars[0][1] * 100).toFixed(2)}%)</span>
+      ${plus ? "+" : "−"}${closePrice(Math.abs(change))} (${Math.abs(change / bars[0][1] * 100).toFixed(2)}%)</span>
     </div>
     <div class="chart-wrap"><canvas id="price-chart" tabindex="0" role="img"
-      aria-label="${chartName} adjusted close, ${date(bars[0][0])} to ${date(last[0])}, ${chart.currency} ${dollars(last[1])}. Use arrow keys to explore."></canvas>
+      aria-label="${chartName} adjusted close, ${date(bars[0][0])} to ${date(last[0])}, ${chart.currency} ${closePrice(last[1])}. Use arrow keys to explore."></canvas>
       <output id="tooltip" hidden></output></div>
     <div class="metrics">
-      <div><span>Period high</span><strong>$${dollars(Math.max(...closes))}</strong></div>
-      <div><span>Period low</span><strong>$${dollars(Math.min(...closes))}</strong></div>
+      <div><span>Period high</span><strong>${sign}${closePrice(Math.max(...closes))}</strong></div>
+      <div><span>Period low</span><strong>${sign}${closePrice(Math.min(...closes))}</strong></div>
       <button data-act="rsi"><span>RSI 14 · Paper ${icon("info")}</span>
         <strong>${chart.rsi == null ? "Flat" : chart.rsi.toFixed(2)}</strong></button>
       <div><span>Last close</span><strong>${date(last[0])}</strong></div>
@@ -151,6 +152,7 @@ function drawPrice() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
   const bars = series(), ratio = window.devicePixelRatio || 1;
+  const sign = currencySign(data.charts[selectedChart].currency);
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
   const c = canvas.getContext("2d");
@@ -182,7 +184,7 @@ function drawPrice() {
       c.setLineDash([4, 5]);
       c.moveTo(0, y(val)); c.lineTo(right + 4, y(val)); c.stroke();
       if (Math.abs(y(val)-y(bars.at(-1)[1])) > 21) {
-        c.fillText("$" + Number(val.toFixed(2)), w - 3, y(val));
+        c.fillText(sign + Number(val.toFixed(2)), w - 3, y(val));
       }
     }
     c.setLineDash([]);
@@ -209,12 +211,12 @@ function drawPrice() {
     c.beginPath(); c.roundRect(w - 54, last - 12, 54, 24, 6); c.fill();
     c.fillStyle = ink.getPropertyValue("--badgeText"); c.textAlign = "center";
     c.font = '700 11.5px "DM Sans", sans-serif';
-    c.fillText("$"+dollars(bars.at(-1)[1]), w - 27, last);
+    c.fillText(sign+closePrice(bars.at(-1)[1]), w - 27, last);
     if (idx !== null) {
       c.lineWidth = 1; c.setLineDash([3,4]);
       c.beginPath(); c.moveTo(x(idx), top); c.lineTo(x(idx), bottom); c.stroke();
       c.setLineDash([]);
-      tooltip.textContent = `${date(bars[idx][0])}  ·  $${dollars(bars[idx][1])}`;
+      tooltip.textContent = `${date(bars[idx][0])}  ·  ${sign}${closePrice(bars[idx][1])}`;
       tooltip.hidden = false;
       tooltip.style.left = Math.max(72, Math.min(w - 72, x(idx))) + "px";
       tooltip.style.top = Math.max(-18, y(bars[idx][1])-49) + "px";
@@ -411,6 +413,7 @@ function optionsPage() {
     <p>${escapeHTML(o?.gaps?.join(" ") || "The options lessons were verified after this snapshot.")}</p>
     <button class="btn" data-act="date">Choose snapshot</button></section>`;
   const rows = contracts().filter(c=>c.right===s.right);
+  const sign = currencySign(o.underlying?.currency);
   const dates = [...new Set(rows.map(c=>c.expiry))].sort();
   const covered = s.key === "covered_call";
   if (!dates.includes(expiry)) expiry = covered ? dates[0] : dates.at(-1);
@@ -426,7 +429,7 @@ function optionsPage() {
       <a class="link" target="_blank" rel="noopener noreferrer" href="${escapeHTML(o.sources[s.lesson].url)}">${s.lesson} ${icon("arrow-up-right")}</a></p>
       ${!s.matches ? `<p class="notice">Review paused. The volatility guide for this setup is ${s.guide.toLowerCase()}.</p>` : ""}
       ${rows.length ? `<div class="row quote-head">
-        <div><h3>${escapeHTML(o.underlying.ticker)} · $${money(o.underlying.spot)} ${escapeHTML(o.underlying.currency)}</h3>
+        <div><h3>${escapeHTML(o.underlying.ticker)} · ${sign}${money(o.underlying.spot)} ${escapeHTML(o.underlying.currency)}</h3>
         <small>${escapeHTML(o.underlying.mic)} · ${date(o.session,true)} close</small></div>
         ${canReview ? `<button data-act="review" class="btn primary">Find a paper trade ${icon("arrow-right")}</button>`:""}</div>
       <div class="expiries"><span>Expiry</span>${dates.map(day=>`<button data-act="expiry" data-value="${day}" aria-pressed="${day===expiry}">${date(day,true)}</button>`).join("")}</div>
@@ -445,6 +448,7 @@ function optionsPage() {
 }
 
 function contractTable(s, rows) {
+  const sign = currencySign(data.options.underlying.currency);
   const buying = s.side === "Buy";
   const secured = s.key === "cash_secured_put";
   return `<div class="table-frame"><table><thead><tr><th>Strike</th><th>Bid</th><th>Ask</th><th>Delta</th>
@@ -452,9 +456,9 @@ function contractTable(s, rows) {
     <tbody>${rows.sort((a,b)=>a.strike-b.strike).map(c=>{
       const price = Number(buying ? c.ask : c.bid);
       const basis = s.key==="covered_call" ? Number(data.options.underlying.spot) : Number(c.strike);
-      return `<tr><td><button data-act="strike" data-value="${Number(c.strike)}">$${money(c.strike)}</button></td>
+      return `<tr><td><button data-act="strike" data-value="${Number(c.strike)}">${sign}${money(c.strike)}</button></td>
         <td>${money(c.bid)}</td><td>${money(c.ask)}</td><td>${c.delta===null?"—":Number(c.delta).toFixed(3)}</td>
-        <td>$${money(price*100)}</td><td>$${money(basis+(s.key==="long_call"?price:-price))}</td></tr>`;
+        <td>${sign}${money(price*100)}</td><td>${sign}${money(basis+(s.key==="long_call"?price:-price))}</td></tr>`;
     }).join("")}</tbody></table></div>`;
 }
 
@@ -519,24 +523,26 @@ function showGaps() {
 }
 function compare(strike) {
   const s = activeSetup(), buy = s.side === "Buy";
+  const sign = currencySign(data.options.underlying.currency);
   const rows = contracts().filter(c => Number(c.strike)===strike && c.right===s.right).sort((a,b) => a.expiry.localeCompare(b.expiry));
-  modal(`${s.title} · $${money(strike)}`,`<p>${escapeHTML(data.options.underlying.ticker)} · USD · ${date(data.options.session,true)} close. One contract at ${buy?"ask":"bid"}, before fees.</p>
+  modal(`${s.title} · ${sign}${money(strike)}`,`<p>${escapeHTML(data.options.underlying.ticker)} · ${escapeHTML(data.options.underlying.currency)} · ${date(data.options.session,true)} close. One contract at ${buy?"ask":"bid"}, before fees.</p>
     <div class="table-frame"><table><thead><tr><th>Expiry</th><th>Days</th><th>Spread</th><th>${buy?"Debit":"Credit"}</th></tr></thead>
       <tbody>${rows.map(c => `<tr><td>${date(c.expiry,true)}</td>
         <td>${Math.round((Date.parse(c.expiry)-Date.parse(data.options.day))/86400000)}</td>
-        <td>$${money(c.ask-c.bid)}</td><td>$${money(100*(buy?c.ask:c.bid))}</td></tr>`).join("")}</tbody>
+        <td>${sign}${money(c.ask-c.bid)}</td><td>${sign}${money(100*(buy?c.ask:c.bid))}</td></tr>`).join("")}</tbody>
     </table></div><p>${rationale[s.key]}</p>
-    <p>${buy?"The entire debit is at risk.":s.key==="covered_call"?"Keep 100 shares available throughout. Shares can be called away early.":"Full cash obligation on assignment is $"+money(100*strike)+"."}</p>`);
+    <p>${buy?"The entire debit is at risk.":s.key==="covered_call"?"Keep 100 shares available throughout. Shares can be called away early.":"Full cash obligation on assignment is "+sign+money(100*strike)+"."}</p>`);
 }
 
 function reviewForm() {
   const s = activeSetup(), o = data.options;
+  const unit = escapeHTML(o.underlying.currency);
   const put = s.key==="cash_secured_put", covered = s.key==="covered_call";
   const target = put ? "Highest purchase strike" : covered ? "Lowest sale strike" : "Forecast price at expiry";
   function number(name,label) {
     return `<label>${label}<input name="${name}" autocomplete="off" inputmode="${name==="shares"?"numeric":"decimal"}" required maxlength="15"></label>`;
   }
-  modal(s.title + " review", `<p>${escapeHTML(o.underlying.ticker)} · ${date(o.session,true)} close · One paper contract in USD.
+  modal(s.title + " review", `<p>${escapeHTML(o.underlying.ticker)} · ${date(o.session,true)} close · One paper contract in ${unit}.
     Use only evidence known by ${eastern(data.at)}. The comparison considers all captured expiries.</p>
     <form id="review-form" autocomplete="off">
       <label>Observed setup<select name="pattern" required><option value="">Choose a verified pattern</option>
@@ -544,8 +550,8 @@ function reviewForm() {
       <div class="fields">
         ${number("target",target)}
         <label>${covered?"Last quiet day before catalyst":"Earliest acceptable expiry"}<input type="date" name="horizon" required min="${new Date(Date.parse(o.day)+86400000).toISOString().slice(0,10)}"></label>
-        ${number("loss_limit","Maximum loss in USD")}${number("entry_fee","Total entry fee in USD")}
-        ${put ? number("reserved_cash","Cash reserved in USD") : covered ? number("shares","Unencumbered shares") : ""}
+        ${number("loss_limit","Maximum loss in "+unit)}${number("entry_fee","Total entry fee in "+unit)}
+        ${put ? number("reserved_cash","Cash reserved in "+unit) : covered ? number("shares","Unencumbered shares") : ""}
       </div>
       <label>When will you exit or reassess?<input name="exit" required maxlength="180" placeholder="Your exit plan"></label>
       ${covered?`<label class="check"><input type="checkbox" name="iv_falling" required>I verified that implied volatility is high and declining, and checked the next catalyst.</label>`:""}
@@ -581,16 +587,19 @@ async function evaluatePaper(form) {
 }
 function showRecommendation(r) {
   const t = escapeHTML;
+  const sign = currencySign(r.currency);
   modal("Paper recommendation",`<div id="recommendation">
     <small>${t(r.strategy)} · ${t(r.lesson)} · ${t(r.currency)} · ${t(r.mic)}</small>
-    <h3>${t(r.action)} ${r.quantity} ${t(r.ticker)} $${money(r.strike)} ${t(r.right)} · ${date(r.expiry,true)}</h3>
-    <p>${t(r.option_symbol)} · $${money(r.price)} per share at ${eastern(r.quote_at)}. Historical quote only.</p>
-    <div class="notice">${t(r.flow)} $${t(r.net)} · Break-even $${t(r.breakeven)} · Maximum loss $${t(r.max_loss)}</div>
+    <h3>${t(r.action)} ${r.quantity} ${t(r.ticker)} ${sign}${money(r.strike)} ${t(r.right)} · ${date(r.expiry,true)}</h3>
+    <p>${t(r.option_symbol)} · ${sign}${money(r.price)} per share at ${eastern(r.quote_at)}. Historical quote only.</p>
+    <div class="notice">${t(r.flow)} ${sign}${t(r.net)} · Break-even ${sign}${t(r.breakeven)} · Maximum loss ${sign}${t(r.max_loss)}</div>
     <h3>Why this contract?</h3><p>${t(r.pattern)}. ${t(r.reason)}</p>
     <p>${t(r.risk)}</p><p>Exit plan · ${t(r.exit)}</p>
     ${r.alternatives.length?`<h3>Other eligible comparisons</h3>
       <div class="table-frame"><table><thead><tr><th>Expiry</th><th>Strike</th><th>${t(r.flow)}</th><th>Max loss</th><th>Break-even</th></tr></thead>
-      <tbody>${r.alternatives.map(c=>`<tr><td>${date(c.expiry,true)}</td><td>$${money(c.strike)}</td><td>$${t(c.net)}</td><td>$${t(c.max_loss)}</td><td>$${t(c.breakeven)}</td></tr>`).join("")}</tbody></table></div>`:""}
+      <tbody>${r.alternatives.map(c=>`<tr><td>${date(c.expiry,true)}</td><td>${sign}${money(c.strike)}</td>
+        <td>${sign}${t(c.net)}</td><td>${sign}${t(c.max_loss)}</td><td>${sign}${t(c.breakeven)}</td></tr>
+        <tr class="alternative"><td colspan="5"><b>${t(c.option_symbol)}</b> · ${t(c.reason)}</td></tr>`).join("")}</tbody></table></div>`:""}
     <p class="note">Conditional simulation as of ${eastern(data.at)}. Includes your entry fee. Excludes future fees, slippage and taxes. No order or fill.</p></div>
     <button class="btn primary" data-act="save-plan">${icon("download-simple")} Save paper plan</button>`,true);
 }

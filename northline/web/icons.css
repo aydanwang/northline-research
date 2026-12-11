@@ -10,7 +10,6 @@
   flex-shrink: 0;
   -webkit-font-smoothing: antialiased;
 }
-.ph-apple-logo::before { content: "\e516"; }
 .ph-arrow-down::before { content: "\e03e"; }
 .ph-arrow-down-right::before { content: "\e042"; }
 .ph-arrow-left::before { content: "\e058"; }

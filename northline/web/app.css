@@ -107,7 +107,7 @@ kbd {font:600 12px "DM Sans",sans-serif; padding:2px 6px; border:1px solid var(-
 .card,dialog {padding:27px 28px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); min-width:0}
 .company {gap:12px; border-radius:10px}
 .asset-logo, .country-flag {display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:var(--ground); font-size:20px; font-weight:750; flex-shrink:0}
-.apple .ph {font-size:28px; -webkit-text-stroke:1px}
+.asset-logo {background:var(--mint); color:var(--green); font-size:22px; font-weight:780}
 .company strong {font-size:19px; font-weight:730; letter-spacing:-.035em}
 .company small {letter-spacing:.01em; font-weight:550}
 .company small b {margin:0 3px}
@@ -213,6 +213,7 @@ th,td {text-align:right; padding:12px 9px}
 th:first-child,td:first-child {text-align:left; padding-left:0}
 th:last-child,td:last-child {padding-right:0}
 td {border-top:1px solid var(--line)}
+.alternative td {border:0; padding-top:0; color:var(--sub); font-size:13px; white-space:normal; max-width:0}
 td button {color:var(--green); font-weight:720; text-decoration:underline; text-underline-offset:3px}
 .evidence {margin-top:25px; padding-top:22px; border-top:1px solid var(--line)}
 .evidence p:last-child {margin-bottom:0}
@@ -295,7 +296,7 @@ form .check input {margin-top:2px}
   .company strong {font-size:16px}
   .company>.ph {font-size:12px}
   .asset-logo {width:38px; height:38px}
-  .apple .ph {font-size:24px}
+  .asset-logo {font-size:19px}
   .price-row strong {font-size:34px}
   .movement {font-size:12px; padding:4px 8px; margin:0}
   .chart-wrap {height:184px}

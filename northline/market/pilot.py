@@ -92,8 +92,9 @@ def run_pilot(archive: Path) -> dict:
             try:
                 if option_sources(finished):
                     receipt["vix"] = "deadline"
-                    # Leave time for the local selector plus one bounded download.
-                    if finished + timedelta(seconds=20) < cutoff:
+                    # Check the remaining budget after analysis, immediately before collection.
+                    before_vix = now()
+                    if finished <= before_vix and before_vix + timedelta(seconds=20) < cutoff:
                         refresh_vix(archive.parent / "volatility", publish_before=cutoff)
                         receipt["vix"] = "archived"
             except (RuntimeError, *ARCHIVE_ERRORS):
