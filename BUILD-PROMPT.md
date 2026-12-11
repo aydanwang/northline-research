@@ -8,6 +8,8 @@ Discover long equity ideas independently across US and Canadian exchanges using 
 
 Map lessons to applicable setups, required conditions, exceptions, vetoes, timing, valuation and exits. Specify data fields, units, currency, chart interval and calculation only as supported. Distinguish initial buys from adding to a position. A numeric threshold or judgment introduced by an operator must have separate provenance. When critical details are missing, leave the affected setup inactive and batch a plain-English investing question with source context, options and impact. Continue unaffected work.
 
+Honor dated owner decisions in [paper/guidelines.json](paper/guidelines.json). Display standard 14-day Wilder RSI only as a labeled paper observation when the dated history supports it. It carries zero weight in buy eligibility.
+
 ## Engineering workflow
 
 1. Inspect the checkout, open work and runtime. Resume existing branches. In Orca, assign distinct tasks covering source calibration, market-data collection, rule evaluation and replays, and delivery. Give an independent reviewer the integrated diff and acceptance cases. Maintain durable issues or project status. Avoid duplicate workers and deployments.
