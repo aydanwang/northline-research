@@ -146,7 +146,8 @@ def render_brief(
     if filings is not None and "US" in open_countries:
         lines.extend(filing_lines(filings))
     if strategy.get("entry_conditions"):
-        lines.extend(["", "Source-backed entry conditions", *[f"- {item}" for item in strategy["entry_conditions"]]])
+        lines.extend(["", "Initial-entry conditions under calibration"])
+        lines.extend(f"- {condition}" for condition in strategy["entry_conditions"])
     lines.extend(["", "Calibration", *[f"- {item}" for item in strategy["reasons"]]])
     if strategy["sources"]:
         lines.extend(["", "Strategy references", *strategy["sources"]])
