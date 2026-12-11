@@ -7,3 +7,5 @@ The checkout's ignored `.local/delivery.json` holds the account selector. Orca m
 Create the isolated delivery environment with `python3 -m venv .local/mail-venv` and `.local/mail-venv/bin/pip install -r ops/requirements.txt`. Use `.local/mail-venv/bin/python ops/morning.py calendar` to check eligibility and `.local/mail-venv/bin/python ops/morning.py preview` for a read-only preview. Neither sends mail. The scheduled commands are `prepare --wait`, `deliver --wait`, and `deliver` on recovery. A successful Gmail API response or a recovered matching sent message is required for the delivery receipt.
 
 Run `.local/mail-venv/bin/python -m unittest discover -s tests -p test_delivery.py -v` for the delivery checks. The historical calendar fixture includes Canada Day and the US observance of Independence Day.
+
+The optional `stage` operation creates one private draft before the first send. The delivery job replaces its contents in place and verifies that the connected owner is its sole recipient. Retry state uses the stable Gmail draft ID.

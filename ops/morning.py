@@ -75,6 +75,7 @@ def prepare(day, markets):
             try:
                 subprocess.run([str(python), "-m", "northline.scan", "--as-of", cutoff.isoformat(),
                                 "--output", str(dest)], cwd=ROOT, capture_output=True,
+                               env={**os.environ, "NORTHLINE_OPEN_MARKETS": ",".join(markets)},
                                timeout=600, check=True)
                 body = dest.read_text(encoding="utf-8").strip()
                 if not body or len(body) > 220_000:
@@ -105,14 +106,25 @@ def orca(args):
     return data["result"]
 
 
-def receipt_refs(value, prefix):
-    if isinstance(value, str):
-        return [value] if value.startswith(prefix) else []
-    if isinstance(value, dict):
-        value = list(value.values())
-    if isinstance(value, list):
-        return [ref for v in value for ref in receipt_refs(v, prefix)]
-    return []
+def verified_mail(result, account, subject):
+    return (result.get("account") == account and result.get("subject") == subject
+            and result.get("to") == [account] and result.get("cc") == []
+            and result.get("bcc") == [])
+
+
+def stage_draft(day, markets, account, gateway):
+    """Prepare the first day's private draft for replacement by the morning job."""
+    prefix = STATE / day.isoformat()
+    with locked(prefix / "delivery.lock"):
+        if (prefix / "delivery.json").exists() or (prefix / "staged.json").exists():
+            return
+        subject = f"Northline Research | Morning brief | {day.isoformat()}"
+        body = prefix / "preview.txt"
+        atomic_write(body, header(day, markets) + "Scheduled draft. The morning job will fill in the report before delivery.\n")
+        draft = gateway(["draft", "--account", account, "--to", account, "--subject", subject, "--body-file", str(body)])
+        if not verified_mail(draft, account, subject) or not draft.get("ref", "").startswith("gmail:draft:"):
+            raise RuntimeError("Unexpected Gmail draft receipt")
+        atomic_write(prefix / "staged.json", json.dumps({"draft": draft["ref"], "account": account}))
 
 
 def deliver(day, markets, account, now=None, gateway=orca):
@@ -125,45 +137,57 @@ def deliver(day, markets, account, now=None, gateway=orca):
         record = json.loads(receipt.read_text()) if receipt.exists() else {}
         if record.get("sent"):
             return "already delivered"
-        if not target <= stamp() < deadline:
-            return "outside delivery window"
         if record and record["account"] != account:
             raise RuntimeError("The receipt belongs to another mailbox.")
-        if "draft" not in record:
-            body = prefix / "outbound.txt"
-            atomic_write(body, body_at_delivery(day, markets))
-            draft = gateway(["draft", "--account", account, "--to", account, "--subject", subject,
-                             "--body-file", str(body)])
-            refs = set(receipt_refs(draft, "gmail:draft:"))
-            if len(refs) != 1:
-                raise ValueError("Missing unique draft receipt")
-            record = {"account": account, "draft": refs.pop(), "subject": subject}
-            atomic_write(receipt, json.dumps(record))
         if record.get("attempted"):
-            query = f'in:sent to:{account} subject:"{subject}"'
+            query = f'in:sent from:{account} to:{account} subject:"{subject}"'
             found = gateway(["search", query, "--account", account, "--limit", "10"])
+            if found.get("account") != account:
+                raise RuntimeError("Unexpected Gmail search account")
             for thread in found.get("threads", []):
                 if thread.get("subject") == subject:
                     record["sent"] = True
                     record["reconciled"] = True
                     atomic_write(receipt, json.dumps(record))
                     return "delivery reconciled"
+        if not target <= stamp() < deadline:
+            return "outside delivery window"
+        if "draft" not in record:
+            body = prefix / "outbound.txt"
+            atomic_write(body, body_at_delivery(day, markets))
+            args = ["draft", "--account", account, "--to", account, "--subject", subject, "--body-file", str(body)]
+            staged = prefix / "staged.json"
+            expected_ref = None
+            if staged.exists():
+                early = json.loads(staged.read_text())
+                if early["account"] != account:
+                    raise RuntimeError("Unexpected staged Gmail account")
+                expected_ref = early["draft"]
+                args.extend(["--draft", expected_ref])
+            draft = gateway(args)
+            ref = draft.get("ref", "")
+            if (not verified_mail(draft, account, subject) or not ref.startswith("gmail:draft:")
+                    or (expected_ref is not None and ref != expected_ref)):
+                raise RuntimeError("Unexpected Gmail draft receipt")
+            record = {"account": account, "draft": ref, "subject": subject}
+            atomic_write(receipt, json.dumps(record))
         if stamp() >= deadline:
             return "outside delivery window"
         record["attempted"] = True
         atomic_write(receipt, json.dumps(record))
-        # A retry always addresses the same Gmail draft; Gmail consumes it on send.
+        # Retrying the original draft lets Gmail enforce its one-send lifecycle.
         sent = gateway(["send", record["draft"], "--account", account])
-        record["sent"] = True
-        record["sent_at"] = stamp().isoformat()
-        record["references"] = receipt_refs(sent, "gmail:msg:")
+        ref = sent.get("messageRef", "")
+        if not verified_mail(sent, account, subject) or not ref.startswith("gmail:msg:"):
+            raise RuntimeError("Unverified send receipt; reconcile this draft against Sent.")
+        record.update(sent=True, sent_at=stamp().isoformat(), references=[ref])
         atomic_write(receipt, json.dumps(record))
         return "delivered"
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["calendar", "prepare", "preview", "deliver", "pending"])
+    parser.add_argument("action", choices=["calendar", "prepare", "preview", "deliver", "pending", "stage"])
     parser.add_argument("--date", type=date.fromisoformat, help="Calendar and preview only")
     parser.add_argument("--wait", action="store_true", help="Wait briefly for the scheduled window")
     args = parser.parse_args()
@@ -178,6 +202,12 @@ def main():
     if not markets:
         print("Both markets closed")
         return 1 if args.action == "pending" else 0
+    if args.action == "stage":
+        if now >= times(day)[1]:
+            parser.error("Stage a draft only before the scheduled send.")
+        stage_draft(day, markets, json.loads((LOCAL / "delivery.json").read_text())["account"], orca)
+        print("Owner-only draft staged")
+        return 0
     cutoff, target, deadline = times(day)
     if args.action == "pending":
         receipt = STATE / day.isoformat() / "delivery.json"
@@ -189,7 +219,7 @@ def main():
     if now < start and args.wait and start - now <= timedelta(minutes=12):
         clock.sleep((start - now).total_seconds())
         now = datetime.now(ET)
-    if now < start or now >= deadline:
+    if now < start or (args.action == "prepare" and now >= deadline):
         print("Outside the premarket job window")
         return 0
     if args.action == "prepare":
