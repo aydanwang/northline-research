@@ -2,6 +2,7 @@
   "sources": [
     {
       "id": "accumulation-timing",
+      "index_id": "P009",
       "url": "https://www.blossomsocial.com/posts/POST-1790079070198-vaObeVez_qoQV3QbaHcPIAvML",
       "redirect_target_sha256": "c85fccf6e962d987d6cd57de26e7d34bc7d67dcfd90d039cc0e3ddde80362d51",
       "original_date_as_reported": "2024-03-29",
@@ -9,6 +10,7 @@
       "published_at": "2026-09-22T12:11:10.198Z",
       "verified_at": "2026-12-11T06:21:49.613934Z",
       "text_sha256": "d9d576d73a5da06a472d4c1c43fb68bbc4337a9b3c77c8616ad68cc2da957c0c",
+      "teaching_summary": "An upward move out of oversold illustrates buy timing. The modified RSI used for accumulation still needs a defined calculation and chart interval.",
       "locators": [
         {
           "section": "Reprinted lesson, RSI scale and chart exercise, paragraphs 5 and 7",
@@ -36,6 +38,7 @@
     },
     {
       "id": "company-screen",
+      "index_id": "P030",
       "url": "https://www.blossomsocial.com/posts/POST-1795466815462-G8bWeRAb_qoQV3QbaHcPIAvML",
       "redirect_target_sha256": "f8c1057bb62d2591dd648757e3110ee7d58e8eb3986c5f2d874be39ea62dca81",
       "original_date_as_reported": "2024-07-04",
@@ -43,6 +46,7 @@
       "published_at": "2026-11-23T20:46:55.462Z",
       "verified_at": "2026-12-11T06:21:49.594281Z",
       "text_sha256": "b232cdfcf0be7b26ffc3fbcc706c73bb7e3cb6423419ab8593635f8c35a9aa2d",
+      "teaching_summary": "The company screen examines whether earnings and free cash flow are rising. The recap leaves the measures and comparison periods open.",
       "locators": [
         {
           "section": "Reprinted lesson, opening recap, paragraph 17",
@@ -62,6 +66,7 @@
     },
     {
       "id": "business-and-trend-context",
+      "index_id": "P037",
       "url": "https://www.blossomsocial.com/posts/POST-1796837204611-YagVHTFU_qoQV3QbaHcPIAvML",
       "redirect_target_sha256": "1087b79b068aa8b7c4ea4f761f8068dc33e28027bd808fa68848f37f56623e6f",
       "original_date_as_reported": "2024-08-05",
@@ -83,6 +88,7 @@
     },
     {
       "id": "P020",
+      "index_id": "P020",
       "url": "https://www.blossomsocial.com/posts/POST-1792243372051-R8XV3fR6_qoQV3QbaHcPIAvML",
       "redirect_target_sha256": "7c09e1be588c6026d35f0aa3ef8353c7e2938f063d38c30796cd87d8bd8314ff",
       "original_date_as_reported": "2024-04-30",
@@ -90,6 +96,7 @@
       "published_at": "2026-10-17T13:22:52.051Z",
       "verified_at": "2026-12-11T06:58:31.816492Z",
       "text_sha256": "e842b2abfc17af7959dc8df759c257b64f7bfe5875363d00523605d881603223",
+      "teaching_summary": "If successive public Form 13F filings show a fund holds more shares of a company, investigate its fundamentals and watch for a price breakout before considering an entry.",
       "locators": [
         {
           "section": "Reprinted lesson, paragraph 4 and retrospective, paragraphs 19 and 25–28",
@@ -112,12 +119,14 @@
     },
     {
       "id": "P048",
+      "index_id": "P048",
       "url": "https://www.blossomsocial.com/posts/POST-1731843982606-IqpLdRcE_qoQV3QbaHcPIAvML",
       "redirect_target_sha256": "ee01c89a6a4a81e14175ee00bae5fe26ad3e47451fab783f0aa099d42a788e84",
       "original_date_as_reported": "2024-11-17",
       "published_at": "2024-11-17T11:46:22.606Z",
       "verified_at": "2026-12-11T06:58:32.222987Z",
       "text_sha256": "f0a6d3da7e27bc5d11f09c449f63521ecad7e230cc5c753d2264d46ae6cc15dd",
+      "teaching_summary": "When earnings hold up through a prolonged flat or falling share price, the illustrated entry comes as price breaks above a previously tested ceiling.",
       "locators": [
         {
           "section": "Chart horizon and earnings discussion, paragraphs 6 and 10",
@@ -135,6 +144,37 @@
         {
           "question": "For P048, what evidence establishes sustained earnings, a sufficiently long price range, resistance and a confirmed break above it?",
           "impact": "These judgments determine whether a listing is still forming the pattern or has reached the illustrated timing point."
+        }
+      ]
+    },
+    {
+      "id": "E011",
+      "index_id": "E011",
+      "url": "https://www.blossomsocial.com/posts/POST-1750164212244-g8LV1de6_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "a98d286545973f20233fdce192883e5f44bc3b0d9ea2502930a134d3c6e4588e",
+      "original_date_as_reported": "2025-06-17",
+      "published_at": "2025-06-17T12:43:32.244Z",
+      "verified_at": "2026-12-11T07:18:05.981373Z",
+      "text_sha256": "2467348137377068fe0dc923b88a87579502796f47e5ac738a248ec8b3ac228e",
+      "teaching_summary": "For an existing position opened on other evidence, a new price high or a return to a former peak prompts a review of whether to add.",
+      "locators": [
+        {
+          "section": "Opening restatement of P073, paragraphs 1–2",
+          "summary": "The post identifies two price events to watch. Shares reach a new high or revisit a previous peak."
+        },
+        {
+          "section": "Position history and concluding application, paragraphs 9 and 14",
+          "summary": "The original purchases had separate grounds. The price events enter the decision when the investor considers increasing those positions."
+        }
+      ],
+      "add_conditions": [
+        "Consider an addition to a position already opened on separate evidence. By the cutoff, its price must have reached a new high or returned to a prior peak."
+      ],
+      "questions": [
+        {
+          "action": "add",
+          "question": "For an E011 addition, what price history defines a new high or a former peak, and should an intraday touch or a closing price confirm the level?",
+          "impact": "The comparison history and price convention determine when an existing position reaches the illustrated add signal."
         }
       ]
     }

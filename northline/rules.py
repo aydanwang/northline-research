@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 _RULEBOOK = Path(__file__).resolve().parents[1] / "data" / "rules" / "equity.json"
+_TEACHING_IDS = ("P009", "P020", "P030", "P048", "E011")
 
 
 def utc(value: datetime) -> datetime:
@@ -39,10 +40,11 @@ def _versions(as_of: datetime) -> list:
     return [versions[key][1] for key in sorted(versions)]
 
 
-def rule_state(as_of: datetime) -> dict:
-    """Return source-backed entry conditions, open questions and links known by cutoff."""
-    versions = _versions(as_of)
-    questions = [q["question"] for source in versions for q in source["questions"]]
+def _calibration(versions: list, actions: tuple) -> dict:
+    questions = [
+        q["question"] for source in versions for q in source["questions"]
+        if "action" not in q or q["action"] in actions
+    ]
     if questions:
         reasons = questions
     elif versions:
@@ -54,12 +56,30 @@ def rule_state(as_of: datetime) -> dict:
         "reasons": reasons,
         "sources": [source["url"] for source in versions],
     }
-    conditions = [
-        f"{source['id']} — {condition}"
-        for source in versions for condition in source.get("entry_conditions", [])
-    ]
-    if conditions:
-        state["entry_conditions"] = conditions
+    for action in actions:
+        field = f"{action}_conditions"
+        conditions = [
+            f"{source['id']} — {condition}"
+            for source in versions for condition in source.get(field, [])
+        ]
+        if conditions:
+            state[field] = conditions
+    return state
+
+
+def rule_state(as_of: datetime) -> dict:
+    """Return the teaching summaries, conditions, questions and links known by cutoff."""
+    versions = _versions(as_of)
+    state = _calibration(versions, ("entry", "add"))
+    teachings = {
+        source["index_id"]: source
+        for source in versions if source.get("teaching_summary")
+    }
+    if all(index_id in teachings for index_id in _TEACHING_IDS):
+        state["teaching_sources"] = {
+            index_id: teachings[index_id]["teaching_summary"] for index_id in _TEACHING_IDS
+        }
+        state["teaching_urls"] = {index_id: teachings[index_id]["url"] for index_id in _TEACHING_IDS}
     return state
 
 
@@ -83,7 +103,5 @@ def eligibility(as_of: datetime, action: str) -> dict:
     """Current live gate, shared by real replays. A source observation cannot unlock it."""
     if action not in ("entry", "add"):
         raise ValueError("Action must be entry or add.")
-    state = rule_state(as_of)
-    if action == "add":
-        state.pop("entry_conditions", None)
+    state = _calibration(_versions(as_of), (action,))
     return {**state, "action": action, "eligible": False}
