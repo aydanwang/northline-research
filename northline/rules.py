@@ -40,7 +40,7 @@ def _versions(as_of: datetime) -> list:
 
 
 def rule_state(as_of: datetime) -> dict:
-    """Return the verified source links and unresolved conditions known by cutoff."""
+    """Return source-backed entry conditions, open questions and links known by cutoff."""
     versions = _versions(as_of)
     questions = [q["question"] for source in versions for q in source["questions"]]
     if questions:
@@ -49,11 +49,18 @@ def rule_state(as_of: datetime) -> dict:
         reasons = ["Verified source context is available. Entry and add criteria still require calibration."]
     else:
         reasons = ["No verified setup evidence was available by this cutoff."]
-    return {
+    state = {
         "status": "calibration",
         "reasons": reasons,
         "sources": [source["url"] for source in versions],
     }
+    conditions = [
+        f"{source['id']} — {condition}"
+        for source in versions for condition in source.get("entry_conditions", [])
+    ]
+    if conditions:
+        state["entry_conditions"] = conditions
+    return state
 
 
 def source_versions(as_of: datetime) -> list:
@@ -77,4 +84,6 @@ def eligibility(as_of: datetime, action: str) -> dict:
     if action not in ("entry", "add"):
         raise ValueError("Action must be entry or add.")
     state = rule_state(as_of)
+    if action == "add":
+        state.pop("entry_conditions", None)
     return {**state, "action": action, "eligible": False}

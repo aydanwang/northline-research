@@ -80,6 +80,63 @@
         }
       ],
       "questions": []
+    },
+    {
+      "id": "P020",
+      "url": "https://www.blossomsocial.com/posts/POST-1792243372051-R8XV3fR6_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "7c09e1be588c6026d35f0aa3ef8353c7e2938f063d38c30796cd87d8bd8314ff",
+      "original_date_as_reported": "2024-04-30",
+      "commentary_date_as_reported": "2026-10-17",
+      "published_at": "2026-10-17T13:22:52.051Z",
+      "verified_at": "2026-12-11T06:58:31.816492Z",
+      "text_sha256": "e842b2abfc17af7959dc8df759c257b64f7bfe5875363d00523605d881603223",
+      "locators": [
+        {
+          "section": "Reprinted lesson, paragraph 4 and retrospective, paragraphs 19 and 25–28",
+          "summary": "The method looks for agreement among company fundamentals, price action and institutional activity. The author waits through a persistent decline or an unresolved sideways market. Holdings disclosures suggest candidates for further research."
+        },
+        {
+          "section": "Reprinted lesson, quarterly reports and fund selection, paragraphs 7–13",
+          "summary": "Compare a fund's reported shares over successive quarters to identify a growing position, then look for a technical breakout. The exercise starts with an actively managed fund with historical double-digit annualized returns and suggests reviewing eight or more quarterly reports. The reports become public after the periods they describe."
+        }
+      ],
+      "entry_conditions": [
+        "Start with an active fund with a history of double-digit annualized returns. By the cutoff, look for a growing share position in its successive public Form 13F filings, supporting fundamentals and a technical breakout. Wait while price keeps falling or moving sideways."
+      ],
+      "questions": [
+        {
+          "question": "For P020, which funds, comparable holdings changes and fundamental evidence qualify, and what price action confirms the breakout?",
+          "impact": "A fund's disclosures show its position at reporting dates. They leave the trade dates, the strength of accumulation required and the entry timing unresolved."
+        }
+      ]
+    },
+    {
+      "id": "P048",
+      "url": "https://www.blossomsocial.com/posts/POST-1731843982606-IqpLdRcE_qoQV3QbaHcPIAvML",
+      "redirect_target_sha256": "ee01c89a6a4a81e14175ee00bae5fe26ad3e47451fab783f0aa099d42a788e84",
+      "original_date_as_reported": "2024-11-17",
+      "published_at": "2024-11-17T11:46:22.606Z",
+      "verified_at": "2026-12-11T06:58:32.222987Z",
+      "text_sha256": "f0a6d3da7e27bc5d11f09c449f63521ecad7e230cc5c753d2264d46ae6cc15dd",
+      "locators": [
+        {
+          "section": "Chart horizon and earnings discussion, paragraphs 6 and 10",
+          "summary": "A company continues delivering earnings while its shares decline or trade sideways over an extended period. The author prefers charts spanning a year or more and describes buildups lasting months to years."
+        },
+        {
+          "section": "Completed and developing chart examples, paragraphs 15–17",
+          "summary": "The completed examples separate the buildup from the subsequent move through a repeatedly tested price ceiling. A company still trading inside its range while earnings build remains under observation."
+        }
+      ],
+      "entry_conditions": [
+        "Look for sustained reported earnings while price stays flat or falls over an extended period. Wait for a break above the prior resistance level. The earnings releases, price history and breakout must all be available by the cutoff."
+      ],
+      "questions": [
+        {
+          "question": "For P048, what evidence establishes sustained earnings, a sufficiently long price range, resistance and a confirmed break above it?",
+          "impact": "These judgments determine whether a listing is still forming the pattern or has reached the illustrated timing point."
+        }
+      ]
     }
   ]
 }
