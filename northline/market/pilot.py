@@ -83,4 +83,7 @@ def run_pilot(archive: Path) -> dict:
             receipt["gaps"].append("Archive write completion was observed at or after the morning cutoff.")
         else:
             receipt["gaps"].append("Archive was written before the cutoff but verification missed the deadline.")
+    if receipt["verified_at"] and receipt["status"] != "late":
+        from northline.analysis import annotate_capture
+        receipt["evidence_analysis"] = annotate_capture(finished, snapshot, sessions, archive, cutoff)
     return receipt
