@@ -1,0 +1,79 @@
+@font-face {
+  font-family: Phosphor;
+  src: url("phosphor.woff2") format("woff2");
+}
+.ph {
+  font: 1.25rem/1 Phosphor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.ph-apple-logo::before { content: "\e516"; }
+.ph-arrow-down::before { content: "\e03e"; }
+.ph-arrow-down-right::before { content: "\e042"; }
+.ph-arrow-left::before { content: "\e058"; }
+.ph-arrow-right::before { content: "\e06c"; }
+.ph-arrow-square-out::before { content: "\e5de"; }
+.ph-arrow-up::before { content: "\e08e"; }
+.ph-arrow-up-right::before { content: "\e092"; }
+.ph-arrows-left-right::before { content: "\e0a0"; }
+.ph-arrows-out-simple::before { content: "\e0a6"; }
+.ph-book-open::before { content: "\e0e6"; }
+.ph-bookmark::before { content: "\e0e8"; }
+.ph-brackets-angle::before { content: "\e862"; }
+.ph-buildings::before { content: "\e102"; }
+.ph-calendar-blank::before { content: "\e10a"; }
+.ph-caret-down::before { content: "\e136"; }
+.ph-caret-left::before { content: "\e138"; }
+.ph-caret-right::before { content: "\e13a"; }
+.ph-chart-bar::before { content: "\e150"; }
+.ph-chart-line::before { content: "\e154"; }
+.ph-chart-line-up::before { content: "\e156"; }
+.ph-chart-pie-slice::before { content: "\e15a"; }
+.ph-check::before { content: "\e182"; }
+.ph-check-circle::before { content: "\e184"; }
+.ph-circle-half::before { content: "\e18c"; }
+.ph-clock::before { content: "\e19a"; }
+.ph-clock-counter-clockwise::before { content: "\e1a0"; }
+.ph-coins::before { content: "\e78e"; }
+.ph-compass::before { content: "\e1c8"; }
+.ph-crosshair::before { content: "\e1d6"; }
+.ph-currency-dollar::before { content: "\e550"; }
+.ph-database::before { content: "\e1de"; }
+.ph-dots-three::before { content: "\e1fe"; }
+.ph-download-simple::before { content: "\e20c"; }
+.ph-eye::before { content: "\e220"; }
+.ph-file-text::before { content: "\e23a"; }
+.ph-flask::before { content: "\e79e"; }
+.ph-funnel::before { content: "\e266"; }
+.ph-funnel-simple::before { content: "\e268"; }
+.ph-gauge::before { content: "\e628"; }
+.ph-git-branch::before { content: "\e278"; }
+.ph-globe-hemisphere-west::before { content: "\e28c"; }
+.ph-house::before { content: "\e2c2"; }
+.ph-info::before { content: "\e2ce"; }
+.ph-lightning::before { content: "\e2de"; }
+.ph-list::before { content: "\e2f0"; }
+.ph-magnifying-glass::before { content: "\e30c"; }
+.ph-minus::before { content: "\e32a"; }
+.ph-moon::before { content: "\e330"; }
+.ph-note-pencil::before { content: "\e34c"; }
+.ph-notebook::before { content: "\e34e"; }
+.ph-option::before { content: "\e8a8"; }
+.ph-plus::before { content: "\e3d4"; }
+.ph-pulse::before { content: "\e000"; }
+.ph-shield-check::before { content: "\e40c"; }
+.ph-sliders-horizontal::before { content: "\e434"; }
+.ph-squares-four::before { content: "\e464"; }
+.ph-stack::before { content: "\e466"; }
+.ph-star::before { content: "\e46a"; }
+.ph-sun::before { content: "\e472"; }
+.ph-target::before { content: "\e47c"; }
+.ph-toolbox::before { content: "\eca0"; }
+.ph-trend-down::before { content: "\e4ac"; }
+.ph-trend-up::before { content: "\e4ae"; }
+.ph-warning-circle::before { content: "\e4e2"; }
+.ph-wave-sine::before { content: "\ea9a"; }
+.ph-x::before { content: "\e4f6"; }

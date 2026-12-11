@@ -1,10 +1,12 @@
 """Verify the inputs collected for one Eastern morning."""
 
 from collections import Counter
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 from northline.sessions import session_context
+from northline.option_sources import option_sources
+from northline.volatility import refresh as refresh_vix
 
 from . import ARCHIVE_ERRORS, DATE_FORMAT, NAME, read_snapshot, refresh
 from .providers import ET, now
@@ -86,6 +88,16 @@ def run_pilot(archive: Path) -> dict:
     if receipt["verified_at"] and receipt["status"] != "late":
         from northline.analysis import annotate_capture
         receipt["evidence_analysis"] = annotate_capture(finished, snapshot, sessions, archive, cutoff)
+        if receipt["status"] == "verified" and sessions["US"]["open"]:
+            try:
+                if option_sources(finished):
+                    receipt["vix"] = "deadline"
+                    # Leave time for the local selector plus one bounded download.
+                    if finished + timedelta(seconds=20) < cutoff:
+                        refresh_vix(archive.parent / "volatility", publish_before=cutoff)
+                        receipt["vix"] = "archived"
+            except (RuntimeError, *ARCHIVE_ERRORS):
+                receipt["vix"] = "unavailable"
         completed = now()
         receipt["completed_at"] = completed.isoformat()
         if completed >= cutoff:

@@ -104,6 +104,8 @@ def _percent(difference, spot):
 
 
 def _setup(screen, inputs):
+    if isinstance(screen, dict) and screen.get("rationale_available") is False:
+        raise ReviewError("Contract comparisons were not yet verified at this cutoff.")
     if (not isinstance(screen, dict) or not screen.get("contracts")
             or not isinstance(screen.get("underlying"), dict)):
         raise ReviewError("A matching archived option chain and underlying close are required.")

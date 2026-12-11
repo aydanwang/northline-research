@@ -1,5 +1,19 @@
 # Research verification
 
+## Options and dashboard replay · December 11, 2026
+
+The 08:45 Eastern replay predates the option lessons and quote capture. The later 15:49 research view can join one independently identified US listing with 64 historical contracts across four expiries. Two strategies met only the VIX preference. No trade was inferred from that observation. A browser test with hypothetical inputs exercised the comparison and blocked a second attempt with insufficient collateral. Neither scenario counts as a position, fill or completed trade.
+
+| Local evidence | SHA-256 |
+| --- | --- |
+| Market snapshot bound to the chain | `70bd549f58f27b03f42024fc85f594e8a9f4d38a2210afcd9da941fb56833a69` |
+| Volatility receipt | `9f30eb6a34a63c0db8001fa58d52654c7b4a97d24d5c578d18ea363714ddbfa0` |
+| Historical option archive | `91a36e65bd7a1c7f45f1d3fb4e8f12cb531cae4a7221a941eb152f730749127e` |
+| 08:45 brief with both markets | `76125500892acb26db339a87e48a06eb8ab78d98c9805461e1ef5efbf8c8b7c9` |
+| 15:49 brief with both markets | `6eeb4ba60b869724cafeef1e5b537416bdc1b1eac8c5736f9bcca1bcddff3996` |
+
+Use the [scanner command](../README.md#render-the-brief) with `2026-12-11T15:49:00-05:00` and the registered private archives. Keep quotes and exported plans local. [Observation timing](../docs/option-data.md) · [Paper conventions](../docs/options-rationale.md)
+
 ## Desktop commissioning at 01:38 Eastern
 
 The desktop retained its original UTF-8 brief at `.local/commissioning-brief.txt` in the registered checkout. Its December 11, 2026 cutoff was `2026-12-11T06:38:06.167194+00:00`. It reported **PARTIAL** coverage and **CALIBRATION**, with one US close and 355 Canadian closes. The single USD paper observation was a standard 14-day Wilder RSI of **42.80**. The brief marked Canadian history unavailable.

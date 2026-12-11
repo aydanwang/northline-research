@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Northline — Market overview</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/dm-sans.woff2">
+  <link rel="stylesheet" href="/icons.css">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="#overview" class="logo" aria-label="Northline home">
+        <span class="brand" aria-hidden="true"><b></b></span>Northline
+      </a>
+      <nav aria-label="Main">
+        <a href="#overview">Overview</a>
+        <a href="#options">Options</a>
+        <a href="#markets">Markets</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <div class="tools">
+        <button type="button" class="search" data-act="search" aria-label="Search symbols">
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i><span>Search symbols</span><kbd>⌘ K</kbd>
+        </button>
+        <button type="button" class="circle" data-act="theme" aria-label="Toggle color theme"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="heading"></div>
+    <div id="content" aria-live="polite"><p class="loading">Reading the saved market snapshot…</p></div>
+    <footer id="footer"></footer>
+  </main>
+  <dialog aria-labelledby="dialog-title"><div id="dialog-body"></div></dialog>
+</body>
+</html>

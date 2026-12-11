@@ -45,11 +45,8 @@ def _dated_closes(series: dict, session: dict, as_of: datetime) -> list[tuple[st
     return list(reversed(suffix))
 
 
-def paper_lines(as_of: datetime, market: dict, sessions: dict) -> list[str]:
-    policy = json.loads(_GUIDELINES.read_text(encoding="utf-8"))["standard_rsi14"]
-    if policy["status"] != "approved" or instant(policy["effective_at"]) > as_of:
-        return []
-    lines = ["", LABEL]
+def paper_history(as_of: datetime, market: dict, sessions: dict):
+    """Yield the same validated series to both readers of the paper guideline."""
     for country, session in sessions.items():
         if not session["open"]:
             continue
@@ -59,7 +56,6 @@ def paper_lines(as_of: datetime, market: dict, sessions: dict) -> list[str]:
             for row in venue.get("listings", [])
             if row.get("equity_verified") is True and row.get("composite_figi")
         }
-        observations = []
         for series in market.get("daily_history", []):
             if series["country"] != country or series.get("equity_verified") is not True:
                 continue
@@ -73,6 +69,23 @@ def paper_lines(as_of: datetime, market: dict, sessions: dict) -> list[str]:
             if len(history) < 15:
                 continue
             value = wilder_rsi14([close for _, close in history])
+            yield series, history, value
+
+
+def paper_approved(as_of: datetime) -> bool:
+    policy = json.loads(_GUIDELINES.read_text(encoding="utf-8"))["standard_rsi14"]
+    return policy["status"] == "approved" and instant(policy["effective_at"]) <= as_of
+
+
+def paper_lines(as_of: datetime, market: dict, sessions: dict) -> list[str]:
+    if not paper_approved(as_of):
+        return []
+    lines = ["", LABEL]
+    for country, session in sessions.items():
+        if not session["open"]:
+            continue
+        observations = []
+        for series, history, value in paper_history(as_of, market, {country: session}):
             measurement = "undefined (flat series)" if value is None else f"{value:.2f}"
             observations.append(
                 f"- {series['exchange']} {series['symbol']} ({series['currency']}): {measurement}. "

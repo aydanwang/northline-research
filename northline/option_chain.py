@@ -365,7 +365,7 @@ def refresh(archive: Path, market: dict, *, import_path: Path | None = None,
                           url=url, observed_at=observed.isoformat(), raw=raw.decode("utf-8"),
                           snapshot_at=observed.isoformat())
             _decode(record, context, observed, observed)
-            stamp = now()
+            stamp = utc(now())
             _check(observed <= stamp and _prior_close(stamp) == close,
                    "Market session or clock changed during option capture.")
             record["snapshot_at"] = stamp.isoformat()

@@ -11,7 +11,8 @@ def session_context(as_of: datetime) -> dict:
     day = as_of.astimezone(ZoneInfo("America/New_York")).date()
     result = {}
     for country, venue in (("US", "XNYS"), ("CA", "XTSE")):
-        calendar = get_calendar(venue, start=day - timedelta(days=30), end=day + timedelta(days=3))
+        # Include a session beyond multi-day holidays such as Christmas and Boxing Day.
+        calendar = get_calendar(venue, start=day - timedelta(days=30), end=day + timedelta(days=10))
         is_open = calendar.is_session(day)
         prior = calendar.date_to_session(day - timedelta(days=1), direction="previous")
         if is_open and calendar.session_close(day) <= as_of:

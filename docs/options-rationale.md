@@ -23,7 +23,7 @@ The [source audit](options-sources.md) and [rulebook](../data/rules/options.json
 - [Call purchase, 2025-04-29](https://www.blossomsocial.com/posts/POST-1745956613108-r2T7sQ2f_qoQV3QbaHcPIAvML) ¶2–7 and [exercise, 2026-01-14](https://www.blossomsocial.com/posts/POST-1768415211285-T7MFF6kc_qoQV3QbaHcPIAvML) ¶3–6, linked from P033 ¶63. The purchase had under nine months remaining despite its long-term label. The record identifies terms without explaining the strike choice.
 - [Exercise decision, 2026-01-14](https://www.blossomsocial.com/posts/POST-1768409319562-2WUE32OL_qoQV3QbaHcPIAvML) ¶5–9 and [split between exercise and sale, 2026-01-15](https://www.blossomsocial.com/posts/POST-1768477218230-TgK1Ue5G_qoQV3QbaHcPIAvML) ¶5–6, linked from P033 ¶61 and ¶59. Continuing conviction and an attractive strike plus premium favored share ownership. Concentration risk favored selling the rest. A stated 20% ceiling applied to that one underlying in a personal portfolio. It supplies no general option risk budget.
 
-## Proposed paper comparison
+## Paper comparison
 
 The following are **operator conventions** for the available archive. They carry no claim of fills, approval or observed performance.
 
@@ -43,6 +43,17 @@ For purchases, retain alternatives where a smaller debit trades off against a la
 For a possible close, mark longs at the later bid and shorts at the later ask. Track premium changes and remaining exposure separately. A short option’s premium change alone cannot establish the return on reserved cash or covered shares. Partial recovery requires enough whole contracts and proceeds after costs to recover the initial debit while leaving a remainder. A single contract cannot do both. Expiry break-even describes the terminal payoff. It cannot determine a pre-expiry sale, exercise or assignment.
 
 Mechanical checks use the Options Industry Council's [call](https://www.optionseducation.org/strategies/all-strategies/long-call), [put](https://www.optionseducation.org/strategies/all-strategies/long-put), [cash-secured put](https://www.optionseducation.org/strategies/all-strategies/cash-secured-put) and [covered call](https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write) references. Strategy evidence comes only from the lessons and their linked public posts.
+
+## How the dashboard chooses one paper contract
+
+The comparison is available from the last verification below, 2026-12-11T20:45:37.943405Z. Northline takes the chart pattern, holdings, implied volatility, catalyst checks, price objective, fees, risk capacity and exit plan as user observations for that cutoff. It cannot independently verify them. It treats the VIX preferences as strict prerequisites for this paper screen. The engine never uses the standard equity RSI or a copied position. It runs a separate options scenario while equity eligibility remains in calibration.
+
+The following choices belong to the paper implementation. The examples motivate them without specifying this algorithm.
+
+1. Compare one standard contract at a time. Apply the full entry fee to the debit or subtract it from the credit. Exclude future fees, taxes and slippage. A purchase must have positive expiry gain at the stated price objective. A written put must fit the gross acquisition ceiling, leave net cost below the share close and have the full strike times 100 plus fee reserved. A covered call needs continuous coverage, an acceptable strike above the close, separately confirmed high and declining implied volatility and a quiet window. Measure covered downside from the stock close. Check the full maximum loss against the stated budget in every case.
+2. For a purchase or cash-secured put, use the latest qualifying expiry on or after the requested minimum. For a covered call, use the earliest qualifying expiry on or before the last confirmed quiet day. The search covers only the observed sample.
+3. At each expiry, discard a choice if another offers at least as much benefit with less loss or more benefit with no extra loss. Benefit means net gain at the expiry objective for purchases, net credit for put sales and total proceeds if assigned for covered calls. Among the remaining choices minimize the larger of two gaps, one from the smallest maximum loss and one from the highest benefit. Scale each gap by its range within that expiry. A single remaining choice wins directly. Ties favor lower loss, higher benefit, narrower spread, then symbol order. This compares stated scenarios, with no implied probabilities or return forecast.
+4. Show up to three other admissible terms. Every alternative clears the same requirements. Missing evidence, budget, obligations or acceptable contracts withhold the recommendation. Plans can be downloaded locally and stored privately. They do not count as fills or completed trades.
 
 <details>
 <summary>Verification notes for the additional evidence</summary>
