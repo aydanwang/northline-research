@@ -14,6 +14,13 @@ def require(ok, detail):
         raise ValueError(f"invalid market archive: {detail}")
 
 
+def required_provenance(record, field, description):
+    try:
+        return record[field]
+    except KeyError:
+        raise ValueError(f"missing {description}") from None
+
+
 def moment(value, latest):
     ts = datetime.fromisoformat(value)
     require(ts.utcoffset() is not None and ts <= latest, "future or naive availability time")
@@ -51,10 +58,13 @@ def validate(snapshot, stamp):
             require(url == REF, "directory reference URL")
         elif key.startswith("directory-"):
             code = key.removeprefix("directory-")
-            version = source["version"]
+            version = required_provenance(source, "version", "revision on a listing directory receipt")
+            reference = required_provenance(sources, "directory-version", "listing directory reference receipt")
+            reference_version = required_provenance(reference, "version",
+                                                    "revision on the listing directory reference receipt")
             require(code in {c for row in VENUES.values() for c in row[2]}
                     and re.fullmatch("[0-9a-f]{40}", version)
-                    and version == sources["directory-version"]["version"]
+                    and version == reference_version
                     and url == f"{FD}/{version}/database/equities/{code}.csv", "directory version")
         elif key == "cse-index":
             require(url == CSE_INDEX, "CSE index URL")
@@ -134,10 +144,11 @@ def validate(snapshot, stamp):
                 and series["currency"] == listing["currency"] == "USD"
                 and series["composite_figi"] == listing["composite_figi"] and listing["composite_figi"]
                 and listing["equity_verified"] is True and series["equity_verified"] is True
-                and series["issue_type"] == "Domestic Common Stock"
+                and required_provenance(series, "issue_type",
+                                        "provider issue type for daily history") == "Domestic Common Stock"
                 and series["interval"] == "1d" and series["adjustment"] == "split_adjusted",
                 "history identity, basis or availability")
-        issue = sources[meta]["issue"]
+        issue = required_provenance(sources[meta], "issue", "provider issue record for daily history")
         require(issue["figi"] == listing["composite_figi"] and issue["currency"] == series["currency"]
                 and issue["ticker"] == series["provider_symbol"] and issue["category"] == series["issue_type"]
                 and issue["table"] == "stocks" and issue["isdelisted"] == "N"
@@ -166,7 +177,8 @@ def validate(snapshot, stamp):
                 <= date.fromisoformat(price_range["to"][0])
                 and action_range["from"] == [days[0].isoformat()] and action_range["to"] == [days[-1].isoformat()],
                 "provider query date window")
-        checked = verify_basis(bars, basis["actions"], series["provider_symbol"])
+        action_rows = required_provenance(basis, "actions", "corporate-action records for daily history")
+        checked = verify_basis(bars, action_rows, series["provider_symbol"])
         require(all(basis[k] == v for k, v in checked.items()), "unreconciled split evidence")
         verified_issues.add(key)
     require(verified_issues == {k for k, v in by_issue.items() if v["equity_verified"]},

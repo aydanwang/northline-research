@@ -1,6 +1,19 @@
 # Research verification
 
-The December 11, 2026 commissioning brief freezes the inputs at 01:45 Eastern, before the scheduled 08:45 cutoff. The local UTF-8 file is `var/briefs/commissioning-2026-12-11.txt`. The 09:00 delivery and its receipt belong to the desktop program.
+## Desktop commissioning at 01:38 Eastern
+
+The desktop retained its original UTF-8 brief at `.local/commissioning-brief.txt` in the registered checkout. Its December 11, 2026 cutoff was `2026-12-11T06:38:06.167194+00:00`. It reported **PARTIAL** coverage and **CALIBRATION**, with one US close and 355 Canadian closes. The single USD paper observation was a standard 14-day Wilder RSI of **42.80**. The brief marked Canadian history unavailable.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Desktop commissioning brief | `e3ff202ac427c5a0bb1739b945acd62a90e755b8ac85906ba003dafa0bd6e5b1` |
+| Compressed market capture at 06:37:07.621779 UTC | `0f4b571a3230fdfe126182514164ad4f37983c85ccc17afde731ee69ca8d9209` |
+
+The desktop-owned calculation reproduces 42.80 from the 71 stored US closes through December 10. The per-venue directory file receipts record the revision. The separate directory reference receipt lacks its required `version` field. The early archive also lacks the provider’s original issue metadata and corporate-action rows used to validate the daily history. Replaying the 01:38 cutoff on published code therefore yields **DATA FAILURE**. The original brief and capture remain local. A later capture supplied the provenance needed for the replay below. [Price-history coverage work](https://github.com/aydanwang/northline-research/issues/2)
+
+## Reproducible commissioning brief at 01:45 Eastern
+
+The December 11, 2026 brief freezes the inputs at 01:45 Eastern, before the scheduled 08:45 cutoff. The local UTF-8 file is `var/briefs/commissioning-2026-12-11.txt`. The 09:00 delivery and its receipt belong to the desktop program.
 
 | Coverage in the commissioning capture | Result |
 | --- | ---: |
@@ -13,7 +26,7 @@ The December 11, 2026 commissioning brief freezes the inputs at 01:45 Eastern, b
 
 Of the 857 Canadian records, 355 are CSE-listed issues and 502 are listed elsewhere and traded on the CSE. Each sampled close identifies its trading venue. The reported Wilder value uses 71 US daily closes. Initial entries and additions are in calibration. Holding-period returns are unavailable. The fictional replay cases contribute zero paper sessions.
 
-The original market capture is local under `var/market`. Its compressed SHA-256 is `d50beaeea74e2d05dd60fd744d248ee5aefd1b09773760b48e547cc336148c5a`. The ignored `var/filings` archive records the SEC HTTP 403 responses. With both archives, the following command reproduces the brief. Its SHA-256 is `093e88e1ae9438cca2b3bbf9afd33b3e39c2b15ef37f826c0c274972e0782d53`.
+The 01:45 brief uses the capture with compressed SHA-256 `d50beaeea74e2d05dd60fd744d248ee5aefd1b09773760b48e547cc336148c5a` in `var/market`. The ignored `var/filings` archive records the SEC HTTP 403 responses. With both archives, the following command reproduces the brief. Its SHA-256 is `093e88e1ae9438cca2b3bbf9afd33b3e39c2b15ef37f826c0c274972e0782d53`.
 
 ```sh
 NORTHLINE_OPEN_MARKETS=US,Canada .venv/bin/python -m northline.scan \
