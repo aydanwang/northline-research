@@ -1,0 +1,30 @@
+name: Research checks
+on:
+  push:
+    branches: [main, research-integration]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install calendar data
+        run: python -m pip install -r requirements.txt -r ops/requirements.txt
+      - name: Compile the research package
+        run: python -m compileall -q northline
+      - name: Exercise research and delivery contract tests
+        run: python -m unittest discover -s tests -v
+      - name: Render an offline historical brief
+        run: |
+          python -m northline.scan --as-of 2025-01-15T08:45:00-05:00 --archive "$RUNNER_TEMP/empty" --output "$RUNNER_TEMP/brief.txt"
+          grep -Fx 'Coverage: DATA FAILURE' "$RUNNER_TEMP/brief.txt"
+          grep -Fx 'Strategy: CALIBRATION' "$RUNNER_TEMP/brief.txt"
+          git diff --exit-code
