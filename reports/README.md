@@ -9,7 +9,7 @@ The desktop retained its original UTF-8 brief at `.local/commissioning-brief.txt
 | Desktop commissioning brief | `e3ff202ac427c5a0bb1739b945acd62a90e755b8ac85906ba003dafa0bd6e5b1` |
 | Compressed market capture at 06:37:07.621779 UTC | `0f4b571a3230fdfe126182514164ad4f37983c85ccc17afde731ee69ca8d9209` |
 
-The desktop-owned calculation reproduces 42.80 from the 71 stored US closes through December 10. The per-venue directory file receipts record the revision. The separate directory reference receipt lacks its required `version` field. It also lacks the provider’s original issue metadata and corporate-action rows used to validate the daily history. Replaying the 01:38 cutoff on published code therefore yields **DATA FAILURE**. The original brief and capture remain local. A later capture supplied the provenance needed for the replay below. [Price-history coverage work](https://github.com/aydanwang/northline-research/issues/2)
+The desktop-owned calculation reproduces 42.80 from the 71 stored US closes through December 10. The per-venue directory file receipts record the revision. The separate directory reference receipt lacks its required `version` field. The early archive also lacks the provider’s original issue metadata and corporate-action rows used to validate the daily history. Replaying the 01:38 cutoff on published code therefore yields **DATA FAILURE**. The original brief and capture remain local. A later capture supplied the provenance needed for the replay below. [Price-history coverage work](https://github.com/aydanwang/northline-research/issues/2)
 
 ## Reproducible commissioning brief at 01:45 Eastern
 
