@@ -21,7 +21,9 @@ Run this command from the registered checkout for the desktop's 08:20 America/Ne
 .venv/bin/python -m northline.market pilot --archive var/market
 ```
 
-The pilot checks the saved capture for US and Canadian listings and prior-session prices. Use its exit status and country counts to check readiness. The 08:45 Eastern cutoff uses the actual capture time. An incomplete capture retains its coverage gaps. The general-purpose `northline.market refresh` command remains available for other collection times. [Market data and collection limits](data/market/README.md)
+When either market has a regular session, the pilot collects both countries and checks the saved listings and prices against each country's latest completed session. Its JSON receipt gives country counts and actual write and verification times. A successful pilot finishes before 08:45 Eastern. Use the exit status and receipt to check readiness. The general-purpose `northline.market refresh` command remains available for other collection times. [Market data and collection limits](data/market/README.md)
+
+A verified pilot establishes that both countries have usable inputs. The brief separately reports how much of each venue has price coverage.
 
 Optional SEC filing observations have their own archive and collection command. [Filing observations](docs/filings.md)
 
